@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:opencourse:format:1:repository",
+  "title": "OpenCourse repository v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 70,
+      "pattern": "\\S",
+      "not": {
+        "pattern": "[\\u0000-\\u0008\\u000b-\\u001f\\u202a-\\u202e\\u2066-\\u2069]|</?[A-Za-z!][^>]*>"
+      }
+    },
+    "courses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entry"
+      },
+      "minItems": 1,
+      "maxItems": 100
+    }
+  },
+  "required": [
+    "format",
+    "name",
+    "courses"
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$",
+      "not": {
+        "const": "constructor"
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "not": {
+                "enum": [
+                  "repository",
+                  "signature"
+                ]
+              }
+            }
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "pattern": "\\S",
+          "not": {
+            "pattern": "[\\u0000-\\u0008\\u000b-\\u001f\\u202a-\\u202e\\u2066-\\u2069]|</?[A-Za-z!][^>]*>"
+          }
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 450,
+          "pattern": "\\S",
+          "not": {
+            "pattern": "[\\u0000-\\u0008\\u000b-\\u001f\\u202a-\\u202e\\u2066-\\u2069]|</?[A-Za-z!][^>]*>"
+          }
+        },
+        "level": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "pattern": "\\S",
+          "not": {
+            "pattern": "[\\u0000-\\u0008\\u000b-\\u001f\\u202a-\\u202e\\u2066-\\u2069]|</?[A-Za-z!][^>]*>"
+          }
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d{0,5})(\\.(0|[1-9]\\d{0,5})){2}$"
+        },
+        "icon": {
+          "enum": [
+            "wifi",
+            "network",
+            "book",
+            "science",
+            "code",
+            "music"
+          ]
+        },
+        "accent": {
+          "enum": [
+            "green",
+            "blue",
+            "purple",
+            "mint",
+            "orange",
+            "pink"
+          ]
+        },
+        "buddy": {
+          "enum": [
+            "bird",
+            "cat",
+            "bear"
+          ]
+        },
+        "questions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "changes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "pattern": "\\S",
+          "not": {
+            "pattern": "[\\u0000-\\u0008\\u000b-\\u001f\\u202a-\\u202e\\u2066-\\u2069]|</?[A-Za-z!][^>]*>"
+          }
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "level",
+        "version",
+        "icon",
+        "accent",
+        "buddy",
+        "questions",
+        "minutes",
+        "changes",
+        "sha256"
+      ]
+    }
+  }
+}

@@ -1,0 +1,91 @@
+name: OpenCourse release
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+permissions:
+  contents: read
+concurrency:
+  group: opencourse-release
+  cancel-in-progress: false
+jobs:
+  databases:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: oc
+          POSTGRES_PASSWORD: disposable-ci-only
+          POSTGRES_DB: test_oc
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U oc -d test_oc"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Test SQLite
+        run: |
+          rustup update stable --no-self-update
+          cargo +stable build --locked --manifest-path server/Cargo.toml
+          python3 server/tests/api.py
+      - name: Test PostgreSQL
+        env:
+          OC_TEST_DATABASE_URL: postgres://oc:disposable-ci-only@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/test_oc
+        run: python3 server/tests/api.py
+  native:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Build portable bundle
+        shell: bash
+        run: |
+          rustup update stable --no-self-update
+          cargo +stable test --locked --manifest-path server/Cargo.toml
+          cargo +stable build --locked --release --manifest-path server/Cargo.toml
+          exe=opencourse
+          if [[ "$RUNNER_OS" == Windows ]]; then exe=opencourse.exe; fi
+          node deploy/package.mjs dist "server/target/release/$exe"
+          tar -czf "opencourse-$RUNNER_OS-$RUNNER_ARCH.tar.gz" -C dist .
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: opencourse-${{ runner.os }}-${{ runner.arch }}
+          path: opencourse-*.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+  image:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Build and exercise the image on native hardware
+        run: |
+          node --test tests/*.test.mjs
+          docker build --pull --label "org.opencontainers.image.revision=$GITHUB_SHA" -t opencourse:smoke .
+          bash deploy/smoke.sh
+          docker tag opencourse:smoke "opencourse:smoke-$RUNNER_ARCH"
+          docker save "opencourse:smoke-$RUNNER_ARCH" | gzip > "$RUNNER_ARCH.tar.gz"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: image-${{ runner.arch }}
+          path: ${{ runner.arch }}.tar.gz
+          if-no-files-found: error
+          retention-days: 2

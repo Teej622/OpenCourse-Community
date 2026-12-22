@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "name": "OpenCourse",
+  "courses": [
+    {
+      "id": "blank",
+      "title": "Blank course",
+      "description": "An editable course template. Replace the placeholders with your own lesson and questions.",
+      "level": "Beginner",
+      "version": "1.0.0",
+      "icon": "book",
+      "accent": "blue",
+      "buddy": "bird",
+      "questions": 5,
+      "minutes": 17,
+      "sha256": "c93bc1c7637bc1edef6dc042fd48f35438085f45d1a0947ae8294383c2eb3bbd",
+      "changes": "Blank template for course authors."
+    }
+  ]
+}

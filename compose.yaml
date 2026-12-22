@@ -1,0 +1,28 @@
+services:
+  opencourse:
+    build: .
+    image: ${OC_IMAGE:-opencourse:local}
+    ports:
+      - "127.0.0.1:${OC_PORT:-3910}:3910"
+    environment:
+      OC_KEY_PATH: /data/email.key
+      OC_PUBLIC_URL: "${OC_PUBLIC_URL:-}"
+      OC_SMTP_HOST: "${OC_SMTP_HOST:-}"
+      OC_SMTP_USER: "${OC_SMTP_USER:-}"
+      OC_SMTP_PASSWORD: "${OC_SMTP_PASSWORD:-}"
+      OC_SMTP_FROM: "${OC_SMTP_FROM:-}"
+      OC_SETUP_TOKEN: "${OC_SETUP_TOKEN:-}"
+      OC_INSECURE_HTTP: "${OC_INSECURE_HTTP:-0}"
+      DATABASE_URL: "${DATABASE_URL:-sqlite:///data/opencourse.db?mode=rwc}"
+    volumes:
+      - state:/data
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    stop_grace_period: 30s
+volumes:
+  state:

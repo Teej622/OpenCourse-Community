@@ -1,0 +1,50 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title":"OpenCourse progress sync","version":"1.0.0"},
+  "security": [{"session":[]}],
+  "paths": {
+    "/api/v1/sync": {
+      "parameters":[{"name":"X-OpenCourse-User","in":"header","description":"Pin this request to the expected account ID to prevent cross-tab account changes.","schema":{"type":"string"}}],
+      "get": {
+        "summary":"List the current user's saved course revisions",
+        "responses":{
+          "200":{"description":"Revisions by scope","content":{"application/json":{"schema":{"type":"array","items":{"type":"object","required":["scope","courseId","revision","resetFloor"],"properties":{
+            "scope":{"$ref":"#/components/schemas/Scope"},"courseId":{"type":"string"},"revision":{"$ref":"#/components/schemas/Revision"},"resetFloor":{"$ref":"#/components/schemas/Revision"}
+          }}}}}},
+          "401":{"description":"Missing, expired or mismatched session"}
+        }
+      },
+      "post":{
+        "summary":"Pull or reconcile a course snapshot",
+        "description":"Send null to pull. Push from the last acknowledged revision. Independent histories may join from zero until the first reset. A reset requires a new journal epoch and the current revision. Always validate returned progress against the installed course before replacing local state.",
+        "parameters":[{"name":"X-OpenCourse","in":"header","required":true,"schema":{"type":"string","enum":["1"]}}],
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{
+          "type":"object","additionalProperties":false,"required":["scope","base"],
+          "properties":{"scope":{"$ref":"#/components/schemas/Scope"},"base":{"$ref":"#/components/schemas/Revision"},"snapshot":{"$ref":"#/components/schemas/Snapshot"},"reset":{"type":"boolean","default":false}}
+        }}}},
+        "responses":{
+          "200":{"description":"Authoritative snapshot or null at revision zero","content":{"application/json":{"schema":{
+            "type":"object","required":["revision","resetFloor","merged","snapshot"],
+            "properties":{"revision":{"$ref":"#/components/schemas/Revision"},"resetFloor":{"$ref":"#/components/schemas/Revision"},"merged":{"type":"boolean"},"snapshot":{"$ref":"#/components/schemas/Snapshot"}}
+          }}}},
+          "401":{"description":"Missing, expired or mismatched session"},
+          "403":{"description":"Invalid request header"},
+          "409":{"description":"Conflict. Preserve local progress and pull before resolving."},
+          "413":{"description":"Snapshot exceeds 4000000 bytes or request exceeds 4001024 bytes"},
+          "422":{"description":"Invalid progress envelope"}
+        }
+      }
+    }
+  },
+  "components":{
+    "securitySchemes":{"session":{"type":"apiKey","in":"cookie","name":"oc_session"}},
+    "schemas":{
+      "Scope":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+      "Revision":{"type":"integer","format":"int64","minimum":0},
+      "Snapshot":{"type":["object","null"],"description":"OpenCourse progress backup data, excluding course content and credentials.","required":["courseId","version","settings","layout","wifi","journal"],"properties":{
+        "courseId":{"type":"string"},"version":{"type":"string"},"settings":{"type":"object"},"layout":{"type":"array","maxItems":10},"wifi":{"type":"object"},
+        "journal":{"type":"object","required":["epoch","events"],"properties":{"epoch":{"type":"string","format":"uuid"},"events":{"type":"array","maxItems":1024},"compacted":{"type":"integer","minimum":0}}}
+      }}
+    }
+  }
+}

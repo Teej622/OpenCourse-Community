@@ -1,0 +1,83 @@
+{
+  "format": 1,
+  "id": "blank",
+  "title": "Blank course",
+  "description": "An editable course template. Replace the placeholders with your own lesson and questions.",
+  "level": "Beginner",
+  "version": "1.0.0",
+  "icon": "book",
+  "accent": "blue",
+  "buddy": "bird",
+  "units": [
+    {
+      "id": "unit-one",
+      "name": "Unit title",
+      "lessons": [
+        {
+          "id": "lesson-one",
+          "name": "Lesson title",
+          "title": "Lesson heading",
+          "body": "Write your lesson here.",
+          "refs": "Add references here.",
+          "questions": [
+            {
+              "id": "question-1",
+              "q": "Question 1 placeholder",
+              "o": [
+                "Correct answer",
+                "Alternative A",
+                "Alternative B",
+                "Alternative C"
+              ],
+              "w": "Explain the answer here."
+            },
+            {
+              "id": "question-2",
+              "q": "Question 2 placeholder",
+              "o": [
+                "Correct answer",
+                "Alternative A",
+                "Alternative B",
+                "Alternative C"
+              ],
+              "w": "Explain the answer here."
+            },
+            {
+              "id": "question-3",
+              "q": "Question 3 placeholder",
+              "o": [
+                "Correct answer",
+                "Alternative A",
+                "Alternative B",
+                "Alternative C"
+              ],
+              "w": "Explain the answer here."
+            },
+            {
+              "id": "question-4",
+              "q": "Question 4 placeholder",
+              "o": [
+                "Correct answer",
+                "Alternative A",
+                "Alternative B",
+                "Alternative C"
+              ],
+              "w": "Explain the answer here."
+            },
+            {
+              "id": "question-5",
+              "q": "Question 5 placeholder",
+              "o": [
+                "Correct answer",
+                "Alternative A",
+                "Alternative B",
+                "Alternative C"
+              ],
+              "w": "Explain the answer here."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
