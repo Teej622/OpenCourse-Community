@@ -112,7 +112,7 @@ For community packaging on Unraid or TrueNAS use a local persistent dataset owne
 
 ## Docker Hub releases
 
-The [release workflow](../.github/workflows/release.yml) publishes to [teej622/opencourse](https://hub.docker.com/r/teej622/opencourse) after database, native and container checks pass. The maintainer must configure DOCKERHUB_TOKEN for the teej622 account as an Actions secret with read and write access. Use the dockerhub environment or a repository secret. Only reviewed release tags in OpenCourse-Community should have access to it.
+The [release workflow](../.github/workflows/release.yml) publishes to [teej622/opencourse](https://hub.docker.com/r/teej622/opencourse) after database and container checks pass. Native packages build separately. The maintainer must configure DOCKERHUB_TOKEN for the teej622 account as an Actions secret with read and write access. Use the dockerhub environment or a repository secret. Only reviewed release tags in OpenCourse-Community should have access to it.
 
 | Published GitHub release | Docker tags for Linux amd64 and arm64 |
 | --- | --- |
@@ -121,7 +121,7 @@ The [release workflow](../.github/workflows/release.yml) publishes to [teej622/o
 | v0.0.3-beta.1 marked prerelease | 0.0.3-beta.1 and beta |
 | v0.0.3-rc.1 marked prerelease | 0.0.3-rc.1 and beta |
 
-Create releases in version order. Use a new tag for a stable release after testing prereleases. Manual workflow dispatch only builds and tests. If publication fails, correct credentials and rerun failed jobs while the image artifacts are available. Avoid replaying older releases because moving tags can roll back.
+Create releases in version order. Use a new tag for a stable release after testing prereleases. Manual dispatch of release.yml only builds and tests. To recover the latest stable image while its artifacts are available, dispatch recover.yml with the original release run ID. It checks the release commit, test results and image labels. If publication fails, correct credentials and rerun failed jobs while the image artifacts are available. Avoid replaying older releases because moving tags can roll back.
 
 From a checkout with compose.yaml, choose the image explicitly. Use a separate port, volume and Compose project for beta testing. For a local trial on loopback only, set OC_INSECURE_HTTP=1.
 

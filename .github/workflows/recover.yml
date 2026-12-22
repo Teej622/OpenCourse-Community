@@ -1,0 +1,50 @@
+name: Recover latest stable Docker publication
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Release workflow run ID with passing database and Linux image jobs
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: read
+concurrency: opencourse-docker-recovery
+jobs:
+  recover:
+    if: github.repository == 'Teej622/OpenCourse-Community' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: dockerhub
+    env:
+      IMAGE: teej622/opencourse
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Require tested artifacts from the latest stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN" =~ ^[0-9]+$ ]]
+          repo="repos/$GITHUB_REPOSITORY"
+          tag=$(gh api "$repo/releases/latest" --jq .tag_name)
+          RELEASE_TAG="$tag" PREVIEW=false bash deploy/channel.sh >> "$GITHUB_ENV"
+          sha=$(gh api "$repo/commits/$tag" --jq .sha)
+          gh api "$repo/actions/runs/$RUN" | jq -e --arg sha "$sha" '.event=="release" and .path==".github/workflows/release.yml" and .head_sha==$sha'
+          gh api "$repo/actions/runs/$RUN/jobs" | jq -e '
+            [.jobs[] | select(.conclusion=="success") | .name] |
+            contains(["databases","image (ubuntu-24.04)","image (ubuntu-24.04-arm)"])'
+          echo "REVISION=$sha" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id }}
+          pattern: image-*
+          merge-multiple: true
+      - name: Publish the verified release
+        env:
+          TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: bash deploy/push.sh
