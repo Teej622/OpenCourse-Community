@@ -82,6 +82,8 @@ async function boot(){
    if(!storage.policy)return welcome()
   }
  }
+ const workspace=document.querySelector('#workspace')
+ workspace.replaceWith(workspace.content)
  await import('./app.js')
  document.documentElement.classList.add('ready')
 }

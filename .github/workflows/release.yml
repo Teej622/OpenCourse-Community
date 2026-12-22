@@ -89,3 +89,48 @@ jobs:
           path: ${{ runner.arch }}.tar.gz
           if-no-files-found: error
           retention-days: 2
+  publish:
+    needs: [image, native, databases]
+    if: github.event_name == 'release' && github.repository == 'Teej622/OpenCourse-Community' && !github.event.repository.private
+    runs-on: ubuntu-24.04
+    environment: dockerhub
+    timeout-minutes: 20
+    env:
+      IMAGE: teej622/opencourse
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+      PREVIEW: ${{ github.event.release.prerelease }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: bash deploy/channel.sh >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: image-*
+          merge-multiple: true
+      - name: Push tested images to Docker Hub
+        env:
+          TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$TOKEN" || { echo "::error::Configure DOCKERHUB_TOKEN in GitHub Actions secrets"; exit 1; }
+          export DOCKER_CONFIG="$(mktemp -d)"
+          trap 'docker logout >/dev/null 2>&1 || true' EXIT
+          printf '%s' "$TOKEN" | docker login --username teej622 --password-stdin
+          refs=()
+          for arch in X64 ARM64; do
+            docker load -i "$arch.tar.gz"
+            expected=amd64
+            if [[ $arch == ARM64 ]]; then expected=arm64; fi
+            test "$(docker image inspect "opencourse:smoke-$arch" --format '{{.Architecture}}')" = "$expected"
+            ref="$IMAGE:$VERSION-$expected"
+            docker tag "opencourse:smoke-$arch" "$ref"
+            docker push "$ref"
+            refs+=("$ref")
+          done
+          tags=(-t "$IMAGE:$VERSION" -t "$IMAGE:$CHANNEL")
+          # Initialize both channels on the first stable release only.
+          if [[ "$VERSION" == 0.0.1 ]]; then tags+=(-t "$IMAGE:beta"); fi
+          docker buildx imagetools create "${tags[@]}" "${refs[@]}"
+          docker buildx imagetools inspect "$IMAGE:$VERSION"
+          docker buildx imagetools inspect "$IMAGE:$CHANNEL"

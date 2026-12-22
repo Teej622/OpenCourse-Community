@@ -110,6 +110,24 @@ Default bind is 127.0.0.1:3910. Override OC_BIND as needed. Native SQLite defaul
 
 For community packaging on Unraid or TrueNAS use a local persistent dataset owned by 10001 mapped to /data and a loopback reverse proxy. On Proxmox use Compose inside a Linux VM. Keep backups outside the VM. These are deployment suggestions, not tested appliance packages.
 
-## Release and rollback
+## Docker Hub releases
 
-The release workflow builds native bundles and tests Docker images. It does not publish to a registry. Build from a reviewed revision and retain the previous image and a matching backup before upgrading. For rollback, restore the corresponding database and key in an isolated deployment and confirm login before switching traffic.
+The [release workflow](../.github/workflows/release.yml) publishes to [teej622/opencourse](https://hub.docker.com/r/teej622/opencourse) after database, native and container checks pass. The maintainer must configure DOCKERHUB_TOKEN for the teej622 account as an Actions secret with read and write access. Use the dockerhub environment or a repository secret. Only reviewed release tags in OpenCourse-Community should have access to it.
+
+| Published GitHub release | Docker tags for Linux amd64 and arm64 |
+| --- | --- |
+| v0.0.1 | 0.0.1, latest and initial beta |
+| v0.0.2 | 0.0.2 and latest |
+| v0.0.3-beta.1 marked prerelease | 0.0.3-beta.1 and beta |
+| v0.0.3-rc.1 marked prerelease | 0.0.3-rc.1 and beta |
+
+Create releases in version order. Use a new tag for a stable release after testing prereleases. Manual workflow dispatch only builds and tests. If publication fails, correct credentials and rerun failed jobs while the image artifacts are available. Avoid replaying older releases because moving tags can roll back.
+
+From a checkout with compose.yaml, choose the image explicitly. Use a separate port, volume and Compose project for beta testing. For a local trial on loopback only, set OC_INSECURE_HTTP=1.
+
+    export OC_IMAGE=teej622/opencourse:0.0.1
+    docker compose pull
+    docker compose up -d --no-build --wait
+    docker compose logs opencourse
+
+Publishing does not restart existing installations. Back up the database and key before updating. Use a pinned version or digest for repeatable deployments. To roll back, restore a matching database and key in an isolated deployment and confirm login before switching traffic.

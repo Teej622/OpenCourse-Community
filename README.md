@@ -1,5 +1,7 @@
 # OpenCourse Community · Public beta
 
+[Docker Hub](https://hub.docker.com/r/teej622/opencourse) · [Install or upgrade](deploy/README.md#docker-hub-releases)
+
 [Roadmap](ROADMAP.md) · [Format 1](spec/README.md) · [Signing](docs/signing.md) · [Progress](docs/progress.md)
 
 A local-first web client and course publisher. The web app uses a built-in lesson engine, a course picker, and a separate JSON catalog for each repository. Courses contain data only.
