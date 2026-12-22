@@ -1,10 +1,54 @@
 # OpenCourse Community · Public beta
 
-[Docker Hub](https://hub.docker.com/r/teej622/opencourse) · [Install or upgrade](deploy/README.md#docker-hub-releases)
+[Docker Hub](https://hub.docker.com/r/teej622/opencourse) · [Install or upgrade](#install-with-docker-compose)
 
 [Roadmap](ROADMAP.md) · [Format 1](spec/README.md) · [Signing](docs/signing.md) · [Progress](docs/progress.md)
 
 A local-first web client and course publisher. The web app uses a built-in lesson engine, a course picker, and a separate JSON catalog for each repository. Courses contain data only.
+
+## Install with Docker Compose
+
+Use Docker with Compose v2 on Linux AMD64 or ARM64, or Docker Desktop with Linux containers. No source checkout is required.
+
+**1. Create a new folder** and save this as `compose.yaml` inside it.
+
+```yaml
+services:
+  opencourse:
+    image: teej622/opencourse:latest
+    ports:
+      - "127.0.0.1:3910:3910"
+    environment:
+      OC_INSECURE_HTTP: "1"
+    volumes:
+      - state:/data
+    restart: unless-stopped
+
+volumes:
+  state:
+```
+
+**2. Start OpenCourse** from that folder and read the first administrator token.
+
+```sh
+docker compose up -d --wait
+docker compose logs opencourse
+```
+
+**3. Open [OpenCourse](http://127.0.0.1:3910)** on the same computer. Sign up with your email, username and password, then enter the administrator token from the logs. Keep the token private. If the container restarts before setup, use the newest token.
+
+This example uses HTTP on loopback only. For remote access, remove `OC_INSECURE_HTTP` and [configure HTTPS](https://github.com/Teej622/OpenCourse-Community/blob/main/deploy/README.md#shared-installations). New servers allow signups after setup. To restrict access, choose **Settings → Admin → Turn off signups**.
+
+### Updates and storage
+
+Use `latest` for stable releases, `beta` for prereleases or `0.0.1` to pin the first release. [Back up the database and email key](https://github.com/Teej622/OpenCourse-Community/blob/main/deploy/README.md#backup-and-recovery) before upgrading. Run these commands from the same folder to update the selected tag.
+
+```sh
+docker compose pull
+docker compose up -d --wait
+```
+
+To stop the app, run `docker compose down`. The named volume keeps accounts, progress and the email key. **Adding `-v` deletes that volume.**
 
 ## Try it locally
 

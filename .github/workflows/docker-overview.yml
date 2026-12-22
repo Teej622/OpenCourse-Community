@@ -1,0 +1,57 @@
+name: Docker Hub overview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [README.md]
+permissions:
+  contents: read
+concurrency: docker-hub-overview
+jobs:
+  overview:
+    if: github.repository == 'Teej622/OpenCourse-Community' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: dockerhub
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Extract and test the documented installation
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          readme = Path("README.md").read_text()
+          start = readme.index("## Install with Docker Compose")
+          section = readme[start:readme.index("## Try it locally",start)]
+          intro = "# OpenCourse Community\n\nSelf-host your course library and sync study progress across devices. [Source and documentation](https://github.com/Teej622/OpenCourse-Community)\n\n"
+          Path("overview.md").write_text(intro + section)
+          Path("quickstart.yaml").write_text(section.split("```yaml\n",1)[1].split("```",1)[0])
+          PY
+          export COMPOSE_FILE=quickstart.yaml
+          trap 'docker compose down -v' EXIT
+          docker compose up -d --wait --wait-timeout 120
+          curl -fsS http://127.0.0.1:3910/health
+          docker compose logs opencourse | grep -q 'initial administrator token'
+      - name: Update the public overview
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, urllib.request
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args):
+                  return None
+          client = urllib.request.build_opener(NoRedirect())
+          def request(path,method,data,headers):
+              req = urllib.request.Request("https://hub.docker.com/v2/"+path,
+                  data=json.dumps(data).encode(),method=method,
+                  headers={"Content-Type":"application/json",**headers})
+              return client.open(req,timeout=30)
+          with request("auth/token","POST",{"identifier":"teej622","secret":os.environ["DOCKERHUB_TOKEN"]},{}) as response:
+              token = json.load(response)["access_token"]
+          text = pathlib.Path("overview.md").read_text()
+          with request("namespaces/teej622/repositories/opencourse","PATCH",{"full_description":text},{"Authorization":"Bearer "+token}) as response:
+              print("Docker Hub update",response.status)
+          PY
