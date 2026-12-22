@@ -1,9 +1,6 @@
 name: Docker Hub overview
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: [README.md]
 permissions:
   contents: read
 concurrency: docker-hub-overview
@@ -36,7 +33,7 @@ jobs:
           docker compose logs opencourse | grep -q 'initial administrator token'
       - name: Update the public overview
         env:
-          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          DOCKERHUB_OVERVIEW_TOKEN: ${{ secrets.DOCKERHUB_OVERVIEW_TOKEN }}
         run: |
           python3 - <<'PY'
           import json, os, pathlib, urllib.request
@@ -49,7 +46,7 @@ jobs:
                   data=json.dumps(data).encode(),method=method,
                   headers={"Content-Type":"application/json",**headers})
               return client.open(req,timeout=30)
-          with request("auth/token","POST",{"identifier":"teej622","secret":os.environ["DOCKERHUB_TOKEN"]},{}) as response:
+          with request("auth/token","POST",{"identifier":"teej622","secret":os.environ["DOCKERHUB_OVERVIEW_TOKEN"]},{}) as response:
               token = json.load(response)["access_token"]
           text = pathlib.Path("overview.md").read_text()
           with request("namespaces/teej622/repositories/opencourse","PATCH",{"full_description":text},{"Authorization":"Bearer "+token}) as response:
