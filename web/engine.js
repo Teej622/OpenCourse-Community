@@ -5,11 +5,11 @@ const scope=parent.currentKey,key=parent.profilePrefix+'save:'+scope, hosted=fal
 let deviceId
 try{
  deviceId=localStorage.getItem('oc.device')
- if(!deviceId){deviceId=crypto.randomUUID();localStorage.setItem('oc.device',deviceId)}
-}catch{deviceId=crypto.randomUUID()}
+ if(!deviceId){deviceId=OCProgress.uuid();localStorage.setItem('oc.device',deviceId)}
+}catch{deviceId=OCProgress.uuid()}
 function logProgress(type,target,details={}){
  const journal=master.journal??=OCProgress.journal()
- OCProgress.append(journal,{id:crypto.randomUUID(),device:deviceId,at:Date.now(),type,target,...details})
+ OCProgress.append(journal,{id:OCProgress.uuid(),device:deviceId,at:Date.now(),type,target,...details})
 }
 function diagram(id){
  return id?'<img alt="Course diagram" src="'+COURSE.images[id]+'" style="display:block;width:100%;max-width:760px">':''

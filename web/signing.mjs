@@ -18,8 +18,12 @@ export async function verifyCatalog(bytes,proof,pin,lastRevision=0,lastHash=''){
  check(proof&&Object.keys(proof).sort().join(',')==='revision,signature','Invalid catalog signature file')
  const revision=proof.revision,hash=await digest(bytes)
  const payload=message(revision,hash)
- const key=await crypto.subtle.importKey('raw',decode(pin,32,'publisher key'),'Ed25519',false,['verify'])
- const ok=await crypto.subtle.verify('Ed25519',key,decode(proof.signature,64,'signature'),payload)
+ const raw=decode(pin,32,'publisher key'),signature=decode(proof.signature,64,'signature')
+ let ok
+ if(crypto.subtle){
+  const key=await crypto.subtle.importKey('raw',raw,'Ed25519',false,['verify'])
+  ok=await crypto.subtle.verify('Ed25519',key,signature,payload)
+ }else ok=(await import('./browser-crypto.mjs')).verify(signature,payload,raw)
  check(ok,'Publisher signature mismatch. Previous catalog retained.')
  check(revision>lastRevision||revision===lastRevision&&hash===lastHash,'Rejected stale or conflicting signed catalog')
  return {revision,hash}

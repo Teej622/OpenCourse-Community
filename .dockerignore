@@ -34,6 +34,7 @@ web/**
 !web/learn.html
 !web/Nunito.ttf
 !web/format.mjs
+!web/browser-crypto.mjs
 !web/sources.mjs
 !web/editor.mjs
 !web/sw.js

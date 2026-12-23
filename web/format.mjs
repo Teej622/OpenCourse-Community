@@ -91,5 +91,7 @@ export function validate(c){
 }
 export const newer=(a,b)=>a.localeCompare(b,'en',{numeric:true})>0
 export async function digest(bytes){
- return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('')
+ const sum=crypto.subtle?new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)):
+  (await import('./browser-crypto.mjs')).sha256(new Uint8Array(bytes))
+ return Array.from(sum,x=>x.toString(16).padStart(2,'0')).join('')
 }

@@ -12,8 +12,10 @@ async function main(){
  const server=spawn('server/target/debug/opencourse',[],{env:{PATH:process.env.PATH,OC_BIND:'127.0.0.1:0',OC_INSECURE_HTTP:'1',OC_STATIC_DIR:'web',OC_SETUP_TOKEN:token,DATABASE_URL:'sqlite://'+dir+'/test.db?mode=rwc'},stdio:['ignore','pipe','inherit']})
  let browser
  try{
-  const url='http://'+String((await once(server.stdout,'data'))[0]).trim().split(' ').pop()
-  browser=await chromium.launch({executablePath:process.env.CHROME_PATH})
+  let url='http://'+String((await once(server.stdout,'data'))[0]).trim().split(' ').pop()
+  const lan=process.env.OC_TEST_LAN==='1'
+  if(lan)url=url.replace('127.0.0.1','opencourse.test')
+  browser=await chromium.launch({executablePath:process.env.CHROME_PATH,args:lan?['--host-resolver-rules=MAP opencourse.test 127.0.0.1','--no-proxy-server']:[]})
   async function device(name,setup=false){
    const p=await browser.newPage({viewport:setup?{width:1280,height:840}:{width:390,height:844}})
    p.setDefaultTimeout(6000)
@@ -30,6 +32,10 @@ async function main(){
    if(setup)await p.fill('[name=setup_token]',token)
    await Promise.all([p.waitForNavigation(),p.click('.authcard form button')])
    await p.click('#close')
+   if(lan){
+    assert.equal(await p.evaluate(()=>isSecureContext),false)
+    assert(await p.evaluate(()=>JSON.parse(localStorage[profilePrefix+'sourcesV1'])[0].revision>0))
+   }
    return p
   }
   const a=await device('Desktop',true)
@@ -63,9 +69,9 @@ async function main(){
   let previous=0
   for(const order of [[b,a,b],[a,b,a]]){
    for(const p of [a,b]){
-    await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
+    if(!lan)await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
     await p.context().setOffline(true)
-    await p.reload()
+    if(!lan)await p.reload()
     await ready(p)
     await p.frames()[1].evaluate(()=>{
      act('tab:drill');act('start:concept:5');act('pick:0');act('end');act('tab:home')
@@ -87,7 +93,7 @@ async function main(){
   await a.click('#account .tabs >> text=Devices')
   await a.click('#account >> text=Revoke')
   await a.locator('#account .row').filter({hasText:'Phone'}).waitFor({state:'detached'})
-  assert.equal((await b.request.get(url+'/api/v1/me')).status(),401)
+  assert.equal(await b.evaluate(async()=>(await fetch('/api/v1/me')).status),401)
   await a.click('#account .tabs >> text=Admin')
   await a.click('#account >> text=Turn off signups')
   await a.locator('#account button:text-is("Allow signups")').waitFor()

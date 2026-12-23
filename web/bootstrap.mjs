@@ -63,6 +63,8 @@ async function welcome(){
     }
     const device=innerWidth<760?'Phone':'Desktop'
     const u=await api('/'+mode,'POST',{...details,...body,device})
+    const session=await fetch('/api/v1/me',{cache:'no-store',credentials:'same-origin'})
+    if(!session.ok||(await session.json()).id!==u.id)throw Error('Session cookie missing. Use HTTPS and allow cookies, or check the server HTTP settings.')
     switchUser(u.id)
    }catch(err){notice.textContent=err.status===403&&!setup?'Registration is closed. Ask your administrator.':err.message}
    finally{submit.disabled=false}
@@ -87,4 +89,11 @@ async function boot(){
  await import('./app.js')
  document.documentElement.classList.add('ready')
 }
-await boot()
+try{await boot()}catch(err){
+ console.error('OpenCourse startup failed',err)
+ document.body.className='entrypage'
+ const page=node('section','','authcard'),retry=node('button','Reload','blue')
+ retry.onclick=()=>location.reload()
+ page.append(node('h1','Unable to open OpenCourse'),node('p','Check browser storage permissions and your connection, then try again.'),retry)
+ document.body.replaceChildren(page)
+}

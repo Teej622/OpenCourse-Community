@@ -1,6 +1,7 @@
+import './progress.js'
 import {storage} from './profile.mjs'
 import {validate,icons,accents} from './format.mjs'
-const uid=()=> 'x'+crypto.randomUUID()
+const uid=()=> 'x'+OCProgress.uuid()
 const question=()=>({id:uid(),q:'',o:['','','',''],w:''})
 const lesson=()=>({id:uid(),name:'',title:'',body:'',refs:'',questions:[question()]})
 const unit=()=>({id:uid(),name:'',lessons:[lesson()]})
