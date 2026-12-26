@@ -13,7 +13,7 @@ function validated(data,{key,c}){
  return OCProgress.unpack({format:'opencourse-progress-1',scope:key,data},key,c.id)
 }
 function untouched({wifi:w,journal:j}){
- return !j.events.length&&!j.compacted&&!w.run&&!w.runs.length&&!Object.keys(w.stats).length&&
+ return !Object.keys(w.srs||{}).length&&!j.events.length&&!j.compacted&&!w.run&&!w.runs.length&&!Object.keys(w.stats).length&&
   !w.best&&!w.readMs&&!w.game?.bonus&&!Object.keys(w.readDone||{}).length&&!Object.keys(w.gates||{}).length
 }
 function errorLabel(e){

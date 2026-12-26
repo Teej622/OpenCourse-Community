@@ -37,9 +37,18 @@ export function editor(panel,notice,install){
   array.forEach(append)
   act(list.parentNode,'+ '+title,()=>{const item=create();array.push(item);append(item).open=true;save()})
  }
+ function decks(box,parent){
+  const card=()=>({id:uid(),front:'',back:''})
+  group(box,parent.decks??=[],'Deck',()=>({id:uid(),name:'',cards:[card()]}),(d,item)=>{
+   field(d,item,'name','Deck name')
+   group(d,item.cards,'Card',card,(c,x)=>{
+    field(c,x,'front','Front','textarea');field(c,x,'back','Back','textarea')
+   })
+  })
+ }
  function draw(){
   panel.replaceChildren()
-  add(panel,'p','Draft saved on this device. Give each unit at least five questions. Put the correct answer first. Choices shuffle during study.')
+  add(panel,'p','Draft saved on this device. Give each module at least five questions. Put the correct answer first. Choices shuffle during study.')
   const bar=add(panel,'div');bar.className='tools'
   act(bar,'New draft',()=>{if(confirm('Replace this draft?')){draft=fresh();save();draw()}})
   act(bar,'Validate',()=>{const s=validate(draft);alert('Valid · '+s.questions+' questions · '+s.minutes+' min')})
@@ -62,10 +71,13 @@ export function editor(panel,notice,install){
   }
   for(const [k,l] of [['id','Course ID (lowercase, digits and hyphens)'],['title','Title'],['version','Version'],['description','Description'],['level','Difficulty']])field(panel,draft,k,l)
   field(panel,draft,'icon','Icon',icons);field(panel,draft,'accent','Accent',accents);field(panel,draft,'buddy','Mascot',['bird','cat','bear'])
-  group(panel,draft.units,'Unit',unit,(d,u)=>{
-   field(d,u,'name','Unit name')
-   group(d,u.lessons,'Lesson',lesson,(a,l)=>{
-    for(const k of ['name','title','body','refs'])field(a,l,k,{name:'Short name',title:'Heading',body:'Lesson and worked example',refs:'Source'}[k],k==='body'?'textarea':null)
+  decks(panel,draft)
+  group(panel,draft.units,'Module',unit,(d,u)=>{
+   field(d,u,'name','Module name')
+   decks(d,u)
+   group(d,u.lessons,'Chapter',lesson,(a,l)=>{
+    for(const k of ['name','title','body','refs'])field(a,l,k,{name:'Short name',title:'Heading',body:'Chapter and worked example',refs:'Source'}[k],k==='body'?'textarea':null)
+    decks(a,l)
     group(a,l.questions,'Question',question,(b,q)=>{
      field(b,q,'q','Question','textarea')
      const numeric=add(b,'label','Numeric answer '),box=add(numeric,'input')

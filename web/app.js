@@ -1,6 +1,7 @@
 import {storage,prefix} from './profile.mjs'
 import {account,policy,hosted,refreshPolicy} from './account.mjs'
 window.profilePrefix=prefix
+import {practice} from './practice.mjs'
 import {archive} from './archive.mjs'
 import {validate,newer,digest,check} from './format.mjs'
 import {catalog,download,normalize,official,packages,putCollection} from './sources.mjs'
@@ -21,7 +22,13 @@ for(const [id,[label,path]] of Object.entries(icons)){
  const b=document.createElement('button')
  b.title=label;b.setAttribute('aria-label',label);b.id=id
  b.innerHTML=svg(path)+'<span>'+label+'</span>'
- b.onclick=()=>id==='library'?openPicker():frame.hidden?openPicker():frame.contentWindow.postMessage({studyTab:id},location.origin)
+ b.onclick=()=>{
+  if(id==='drill')return cards.open()
+  if(id==='library')return openPicker()
+  cards.close()
+  if(frame.hidden)return openPicker()
+  frame.contentWindow.postMessage({studyTab:id},location.origin)
+ }
  nav.append(b)
 }
 const panel=$('#panel'),notice=$('#notice')
@@ -39,6 +46,7 @@ if(hosted){
  window.addEventListener('online',poll)
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()})
 }
+const cards=practice(frame,visible)
 await library.reload()
 let view='Library',checking=false,first=true
 function el(tag,text,cls){
@@ -65,6 +73,7 @@ function status(){
  $('#welcome p').textContent=checking?'Checking your repositories…':'Choose a course to begin.'
 }
 function activate(item){
+ cards.close()
  check(permitted(item.key),'Course disabled by administrator.')
  validate(item.c)
  window.currentKey=item.key;window.currentCourse=item.c
@@ -74,6 +83,7 @@ function activate(item){
  picker.close()
 }
 function landing(){
+ cards.close()
  const item=visible().find(i=>i.key===storage.courseKey)||visible()[0]
  if(item)activate(item)
  else{
@@ -206,7 +216,7 @@ picker.onclick=e=>{const r=picker.getBoundingClientRect();if(e.target===picker&&
 window.addEventListener('message',e=>{
  if(e.source!==frame.contentWindow||e.origin!==location.origin)return
  if(e.data?.picker)return openPicker()
- if(!e.data?.page)return
+ if(!e.data?.page||cards.active)return
  for(const b of nav.children)b.classList.toggle('active',b.id===(e.data.page==='exam'?'drill':e.data.page))
  document.querySelector('aside').hidden=e.data.page==='play'||e.data.modal
 })

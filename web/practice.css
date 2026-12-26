@@ -1,0 +1,38 @@
+.practicing>iframe,.practicing>#welcome{display:none}
+#practice{margin:auto;padding:32px;width:min(820px,100%);height:100%;overflow:auto;color:#39475a;overflow-wrap:anywhere}
+#practice .pline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#practice h1{font-size:32px;letter-spacing:-1px;margin:0;color:inherit}
+#practice h2{font-size:22px;margin:22px 0}
+#practice small{display:block;color:#687a90;font-size:14px;margin-top:3px}
+#practice b{color:#098fc9;font-size:15px;text-transform:uppercase}
+#practice button,#practice select{font:900 15px Round;color:#0786bd;background:white;border:2px solid #e0e8ef;border-radius:14px;box-shadow:0 3px #e0e8ef;padding:10px 15px;max-width:100%}
+#practice button:hover{filter:brightness(.95)}
+#practice button:disabled{opacity:.6}
+#practice select,#practice input,#practice textarea{margin:10px 0}
+#practice input[type=checkbox]{width:21px;height:21px}
+#practice textarea{min-width:0;flex:1;font:inherit;border:2px solid #dde7ee;border-radius:12px;padding:9px}
+#practice .hero{background:#e9f8ff;color:#1677aa;border-radius:23px;padding:23px;margin:18px 0}
+#practice .primary{color:white;background:#18aff0;border-color:#18aff0;box-shadow:0 4px #1088ca}
+#practice article,#practice .deck{padding:15px 17px;border:2px solid #e6ebef;border-radius:18px;box-shadow:0 3px #e6ebef;margin:14px 0;gap:14px;white-space:pre-wrap}
+#practice strong,#practice progress{flex:1;min-width:0}
+#practice i{font:900 23px Round;color:white;width:43px;line-height:43px;text-align:center;background:#9a6aef;border-radius:11px;box-shadow:-3px 3px white,-5px 5px #9a6aef}
+#practice .ready{color:#48861a;background:#ecf9dd;border:none;box-shadow:none}
+#practice .flash{text-align:center;margin:22px 0;padding:30px}
+#practice .flash h2{font-size:clamp(24px,4vw,40px);margin:52px 0}
+#practice img{max-width:100%}
+#practice hr{border:1px solid #edf0f5}
+#practice .grade{color:var(--ink);border-color:var(--ink);box-shadow:0 3px var(--ink);flex:1;padding:10px 3px}
+.g0{--ink:#de4055}.g1{--ink:#ba7406}.g2{--ink:#419011}.g3{--ink:#098fc9}
+#practice p{font-size:15px;color:#63738a}
+#practice .wide{width:100%}
+#practice .placement{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:760px){
+ #practice{padding:16px}
+ #practice h1{font-size:26px}
+ #practice .hero{padding:16px;flex-wrap:wrap}
+ #practice .hero button{width:100%}
+ #practice .pline{gap:7px}
+ #practice small{font-size:12px}
+ #practice button{padding:9px;font-size:14px}
+ #practice i{width:34px;line-height:34px}
+}

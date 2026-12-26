@@ -37,7 +37,7 @@ export function manifest(m){
  return m
 }
 export function validate(c){
- object(c,meta+' format units images')
+ object(c,meta+' format units images decks')
  check(c.format===1,'Unsupported course format');metadata(c,new Set())
  const images=c.images===undefined?{}:c.images,names=new Set()
  let pixels=0
@@ -61,12 +61,28 @@ export function validate(c){
   check(end&&hasData,'Incomplete PNG')
  }
  const seen=new Set(),prompts=new Set()
+ const shared=new Map()
+ function decks(parent){
+  if(parent.decks===undefined)return
+  for(const d of list(parent.decks,100,0)){
+   object(d,'id name cards');id(d.id,seen);str(d.name,100)
+   for(const card of list(d.cards,5000)){
+    object(card,'id front back');str(card.front,3000);str(card.back,5000)
+    const value=JSON.stringify([card.front,card.back])
+    if(shared.has(card.id))check(shared.get(card.id)===value,'Shared card content differs')
+    else{id(card.id,seen);shared.set(card.id,value)}
+   }
+  }
+ }
+ decks(c)
  let count=0,seconds=0
  for(const u of list(c.units,10)){
-  object(u,'id name lessons');id(u.id,seen);str(u.name,65)
+  object(u,'id name lessons decks');id(u.id,seen);str(u.name,65)
+  decks(u)
   let start=count;seconds+=360
   for(const l of list(u.lessons,5)){
-   object(l,'id name title body refs questions');id(l.id,seen);str(l.name,65);str(l.title);str(l.body,12000);str(l.refs,700);seconds+=90
+   object(l,'id name title body refs questions decks');id(l.id,seen);str(l.name,65);str(l.title);str(l.body,12000);str(l.refs,700);seconds+=90
+   decks(l)
    for(const q of list(l.questions,60)){
     object(q,'id q o w numeric clue variants img');id(q.id,seen);count++
     if(q.img!==undefined)check(names.has(q.img),'Missing diagram')
@@ -83,7 +99,7 @@ export function validate(c){
     }
    }
   }
-  check(count-start>=5,'Each unit needs five questions')
+  check(count-start>=5,'Each module needs five questions')
  }
  check(count<=1000,'Too many questions')
  size(c,4000000)

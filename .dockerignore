@@ -16,6 +16,12 @@ web/**
 !web/repository.json
 !web/signature.json
 !web/blank.json
+!web/practice.css
+!web/practice.mjs
+!web/cards.mjs
+!web/anki.mjs
+!web/sql.js.mjs
+!web/fzstd.mjs
 !web/bootstrap.mjs
 !web/archive.mjs
 !web/app.js

@@ -2,7 +2,7 @@
 
 [Docker Hub](https://hub.docker.com/r/teej622/opencourse) · [Install or upgrade](#install-with-docker-compose)
 
-[Roadmap](ROADMAP.md) · [Format 1](spec/README.md) · [Signing](docs/signing.md) · [Progress](docs/progress.md)
+[Roadmap](ROADMAP.md) · [Format 1](spec/README.md) · [Signing](docs/signing.md) · [Progress](docs/progress.md) · [Practice and Anki](docs/practice.md)
 
 A local-first web client and course publisher. The web app uses a built-in lesson engine, a course picker, and a separate JSON catalog for each repository. Courses contain data only.
 

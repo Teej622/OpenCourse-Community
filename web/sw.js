@@ -1,5 +1,5 @@
 import {files} from './shell.mjs'
-const cache='opencourse-shell-community-3'
+const cache='opencourse-shell-community-4'
 const shell=['/',...files.map(name=>'/'+name)]
 self.oninstall=e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(shell)))
 self.onactivate=e=>e.waitUntil((async()=>{

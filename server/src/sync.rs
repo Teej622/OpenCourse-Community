@@ -137,6 +137,18 @@ fn validate(s: &Value) -> ResultV<()> {
             return Err(BAD);
         }
     }
+    if let Some(states) = s["wifi"].get("srs") {
+        for (id, state) in states.as_object().ok_or(BAD)? {
+            if !slug(&json!(id)) || state.as_object().ok_or(BAD)?.len() != 4 {
+                return Err(BAD);
+            }
+            for k in ["due", "at", "minutes", "count"] {
+                if state[k].as_u64().ok_or(BAD)? > 9_007_199_254_740_991 {
+                    return Err(BAD);
+                }
+            }
+        }
+    }
     arr(&s["wifi"]["runs"], 30)?;
     for k in ["game", "readDone", "gates", "readBy"] {
         if !s["wifi"][k].is_null() && !s["wifi"][k].is_object() {
@@ -178,6 +190,22 @@ fn merge(current: &Value, incoming: &Value) -> ResultV<Value> {
     let mut out = current.clone();
     let a = &mut out["wifi"];
     let b = &incoming["wifi"];
+    if let Some(cards) = b["srs"].as_object() {
+        if a["srs"].is_null() {
+            a["srs"] = json!({});
+        }
+        if !a["srs"].is_object() {
+            return Err(BAD);
+        }
+        for (id, card) in cards {
+            let old = &a["srs"][id];
+            if (card["at"].as_u64(), card["due"].as_u64())
+                > (old["at"].as_u64(), old["due"].as_u64())
+            {
+                a["srs"][id] = card.clone();
+            }
+        }
+    }
     max_fields(
         a,
         b,
@@ -348,6 +376,19 @@ mod tests {
         json!({"courseId":"abc","version":"1.0.0","settings":{"sound":true,"quiet":false},"layout":[["a",[["b",["q1","q2"]]]]],
    "wifi":{"v":1,"best":1,"run":null,"runs":[],"stats":{i.to_string():{"done":true,"earned":true,"last":10}},"game":{"bonus":10}},
    "journal":{"epoch":epoch,"compacted":0,"events":[{"id":uuid::Uuid::new_v4().to_string(),"type":"answer","target":"q1","at":1234}]}})
+    }
+    #[test]
+    fn newest_rating_wins_per_card() {
+        let mut a = sample(0);
+        a["wifi"]["srs"] = json!({"card":{"minutes":1,"at":10,"due":60010,"count":1}});
+        let mut b = a.clone();
+        b["wifi"]["srs"]["card"]["at"] = json!(11);
+        validate(&b).unwrap();
+        for (x, y) in [(&a, &b), (&b, &a)] {
+            assert_eq!(merge(x, y).unwrap()["wifi"]["srs"], b["wifi"]["srs"]);
+        }
+        b["wifi"]["srs"]["card"]["at"] = json!(-1);
+        assert!(validate(&b).is_err());
     }
     #[tokio::test]
     async fn disconnected_devices_retry_reset_and_user_isolation() {

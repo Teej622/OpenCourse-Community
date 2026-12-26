@@ -71,12 +71,12 @@ for(const u of COURSE.units)for(const l of u.lessons){
 const tracks=COURSE.units.map((u,i)=>{
  const m=String(i+1)
  MODS[m]=safe(u.name);wOrder.push(m)
- NOTES[m]=u.lessons.map(l=>'<h3>'+esc(l.title)+'</h3>'+l.body+'<p class="mut">'+esc(l.refs||'')+'</p>').join('')
+ NOTES[m]=u.lessons.map((l,j)=>'<h3>Chapter '+(j+1)+' · '+esc(l.title)+'</h3>'+l.body+'<p class="mut">'+esc(l.refs||'')+'</p>').join('')
  return [MODS[m],...colors[(i+['green','blue','purple','mint','orange','pink'].indexOf(COURSE.accent))%colors.length],u.lessons.map((l,j)=>{
  const lesson='unit'+i+'q'+j
  miniLessons[lesson]={...l,refs:l.refs||''}
  const ids=l.questions.map(item=>Q.push({...item,m,i:Q.length,lesson})-1)
- return [safe(l.name),ids,'']
+ return ["Chapter "+(j+1)+" · "+safe(l.name),ids,'']
  })]
 })
 const wSets={quick:'Quick review',all:'All questions',weak:'Misses and flags',concept:'Multiple choice',numbers:'Calculations',practice:'Original questions',...MODS},sets=wSets
@@ -101,7 +101,7 @@ const lookup=new Map(steps.map(t=>[t.key,t]))
 for(let t of steps)wSets[t.key]=t.name
 Object.assign(wSets,{mixed:'Mixed mock',sprint:'Sprint'})
 tracks.forEach((t,i)=>wSets['gate'+i]=t[0]+' checkpoint')
-const gate=i=>btn('mock:gate'+i+':5',(S.gates?.['gate'+i]?'✓ ':'')+'Unit boss · 6 min')
+const gate=i=>btn('mock:gate'+i+':5',(S.gates?.['gate'+i]?'✓ ':'')+'Module boss · 6 min')
 let current=-1
 const cleared=t=>t.ids.every(i=>done(Q[i]))
 const art={
@@ -303,7 +303,7 @@ const nCalc=Q.filter(q=>q.numeric).length,nChoice=Q.length-nCalc,examSize=Math.m
 const examMinutes=Math.ceil(examSize*1.2)
 const planned=steps.length*1.5+(nCalc*100+nChoice*40)/60+tracks.length*6+examMinutes
 function bossLabel(i){
- return passedUnit(i)?'Unit complete ✓':S.gates?.['gate'+i]?'Boss passed · Finish lessons':'Unit boss · 6 min'
+ return passedUnit(i)?'Module complete ✓':S.gates?.['gate'+i]?'Boss passed · Finish chapters':'Module boss · 6 min'
 }
 function drillTools(){
  const n=revengeList().length,m=recallList().length
@@ -547,17 +547,17 @@ function wHome(){
  let [title,color,shadow,parts]=tracks[current],list=steps.filter(t=>t.u===current),next=list.find(t=>!cleared(t)),miss=pool('weak').length,d=count('all'),lessons=steps.filter(cleared).length,gates=Object.keys(S.gates||{}).length
  let angles=[65,50,31,37,57],h=list.length*100,curve=angles.slice(0,list.length).map((x,i)=>i?'C'+angles[i-1]+' '+(100*i)+' '+x+' '+(100*i-20)+' '+x+' '+(100*i+40):'M65 40').join(' ')
  return `<section class="map" style="--u:${color};--d:${shadow}">
- <div class="units">${tracks.map(([name],i)=>`<button aria-label="Unit ${i+1} · ${name}" aria-pressed="${i===current}" data-act="unit:${i}" class="${i===current?'selected':''}">${passedUnit(i)?icon('check'):i+1}</button>`).join('')}</div>
- <button class="heading" data-act="index"><span><small>UNIT ${current+1} OF ${tracks.length} &nbsp; · &nbsp; ${list.filter(cleared).length}/${parts.length} LESSONS</small>${title}</span>${icon('list')}</button>
+ <div class="units">${tracks.map(([name],i)=>`<button aria-label="Module ${i+1} · ${name}" aria-pressed="${i===current}" data-act="unit:${i}" class="${i===current?'selected':''}">${passedUnit(i)?icon('check'):i+1}</button>`).join('')}</div>
+ <button class="heading" data-act="index"><span><small>MODULE ${current+1} OF ${tracks.length} &nbsp; · &nbsp; ${list.filter(cleared).length}/${parts.length} CHAPTERS</small>${title}</span>${icon('list')}</button>
  ${S.run?guard():''}
  <div class="road"><svg class="track" viewBox="0 0 100 ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${curve}" vector-effect="non-scaling-stroke" stroke="#dfebf3" stroke-width="10" fill="none"/></svg>${gameBuddy()}
  ${list.map((t,i)=>`<button data-act="lesson:${t.key}" class="node ${cleared(t)?'won':next===t?'now':''}" style="left:${angles[i]}%" aria-label="${t.name}, ${count(t.key)} of ${t.ids.length} cleared"><b>${icon(cleared(t)?'check':next===t?'star':['wifi','bolt','notes','gem','flag'][i])}</b><span>${t.name}</span></button>`).join('')}
  </div><div class="foot">${S.run?'':btn('mock:gate'+current+':5',icon('exam')+bossLabel(current),'gold')}${btn(current<tracks.length-1?'unit:'+(current+1):'tab:exam',(current<tracks.length-1?'Next unit':'Tests')+' →')}</div></section>
- <aside>${focusPanel()}<section class="card"><div class="row"><h2>Progress</h2><strong class="tag">${pct(d,Q.length)}%</strong></div>${meter(d,Q.length)}<p class="mut" id="paceMini">${paceText(true)}</p><div class="stat">${icon('bolt')} Questions <b>${d} / ${Q.length}</b></div><div class="stat">${icon('notes')} Lessons <b>${lessons} / ${steps.length}</b></div><div class="stat">${icon('exam')} Unit bosses <b>${gates} / ${tracks.length}</b></div>${miss&&!S.run?go('weak',Q.length,'Review flagged · '+miss):''}<p>${btn('shop','XP shop & achievements')+' '+btn('rewards','Level '+rank()+' · Colors')}</p>${meter(xp()%100,100)}<small>${100-xp()%100} XP to your next level</small></section>
+ <aside>${focusPanel()}<section class="card"><div class="row"><h2>Progress</h2><strong class="tag">${pct(d,Q.length)}%</strong></div>${meter(d,Q.length)}<p class="mut" id="paceMini">${paceText(true)}</p><div class="stat">${icon('bolt')} Questions <b>${d} / ${Q.length}</b></div><div class="stat">${icon('notes')} Lessons <b>${lessons} / ${steps.length}</b></div><div class="stat">${icon('exam')} Module bosses <b>${gates} / ${tracks.length}</b></div>${miss&&!S.run?go('weak',Q.length,'Review flagged · '+miss):''}<p>${btn('shop','XP shop & achievements')+' '+btn('rewards','Level '+rank()+' · Colors')}</p>${meter(xp()%100,100)}<small>${100-xp()%100} XP to your next level</small></section>
 
  <section class="card"><div class="tag">STUDY PLAN</div><h2>${Math.ceil(remainingMinutes())} min of core work left</h2><p>${steps.length} readings · 90 seconds each<br>${nChoice} choices · 40 seconds each<br>${nCalc} calculations · 100 seconds each<br>${tracks.length} unit bosses · 6 minutes each<br>Final boss · ${examMinutes} minutes</p><p>Allow ${Math.ceil(planned)} minutes for the first pass, plus breaks and retries.</p>${btn('tab:exam','Exam practice','pri')}${server&&location.hostname==='127.0.0.1'?primary('phone','Connect phone'):''}</section></aside>`
 }
-function examPage(){return S.run?guard():`<section class="card"><h2>Exam practice</h2><p>The final boss covers every unit and weights weaker areas more heavily. Clocks continue when you leave. Blanks count as misses.</p><div class="mocklist">${primary('mock:final:'+examSize,'Final boss · '+examSize+' questions · '+examMinutes+' min')}${btn('mock:lightning:5','Lightning · 5 in 90 seconds')}${btn('mock:sprint:'+sprintSize,'Sprint · '+sprintSize+' questions · '+sprintSize+' min')}${btn('mock:mixed:'+examSize,'Mixed mock · '+examSize+' questions · '+examMinutes+' min')}</div><h3>Unit bosses</h3><p>Score at least 4/5 without flags and clear the lessons to complete a unit.</p><div class="mocklist">${tracks.map((t,i)=>btn('mock:gate'+i+':5',(S.gates?.['gate'+i]?'✓ ':'')+t[0]+' · 6 min')).join('')}</div></section>`}
+function examPage(){return S.run?guard():`<section class="card"><h2>Exam practice</h2><p>The final boss covers every unit and weights weaker areas more heavily. Clocks continue when you leave. Blanks count as misses.</p><div class="mocklist">${primary('mock:final:'+examSize,'Final boss · '+examSize+' questions · '+examMinutes+' min')}${btn('mock:lightning:5','Lightning · 5 in 90 seconds')}${btn('mock:sprint:'+sprintSize,'Sprint · '+sprintSize+' questions · '+sprintSize+' min')}${btn('mock:mixed:'+examSize,'Mixed mock · '+examSize+' questions · '+examMinutes+' min')}</div><h3>Module bosses</h3><p>Score at least 4/5 without flags and clear the lessons to complete a unit.</p><div class="mocklist">${tracks.map((t,i)=>btn('mock:gate'+i+':5',(S.gates?.['gate'+i]?'✓ ':'')+t[0]+' · 6 min')).join('')}</div></section>`}
 function notes(){return Object.keys(COURSE.images||{}).filter(k=>k.startsWith("sheet-")).map(k=>'<details><summary>Reference '+k.slice(6)+'</summary>'+diagram(k)+'</details>').join('')+'<h2>Study notes</h2>'+wOrder.map(m=>'<details id="lesson'+m+'"><summary>'+m+'. '+MODS[m]+'</summary>'+NOTES[m]+(S.run?'':begin(m))+'</details>').join('')}
 function home(){return wHome()}
 function wDialog(title,body){
@@ -739,7 +739,7 @@ function play(){
 }
 function result(){
  let step=lookup.get(report.k),up=step&&steps.find(t=>t.u===step.u&&!cleared(t));let a=report.items,n=a.length,helped=a.filter(y=>y.helped).length,ok=a.filter(x=>x.p===0).length,b=a.filter(x=>x.g||x.p!==0),other=a.filter(x=>!b.includes(x));
- return `<div class="card hero"><div class="tag">${report.timed?'MOCK EXAM':report.partial?'ROUND ENDED':'ROUND COMPLETE'} · ${sets[report.k]}</div><h2>${ok} / ${n} correct · ${pct(ok,n)}%</h2>${gameSummary(report)}<p class="tag">${a.filter(x=>x.points===20).length*20} XP earned · ${helped?helped+" assisted · ":""}Level ${Number(report.level)||rank()}</p><p>${b.length?b.length+' missed, blank or flagged. Review the deciding rule below.':'All correct with no flags. Take a short break or try the next topic.'}</p>${report.timed?a.map(unlock).join(''):''}${report.k.startsWith('gate')?'<h3>'+(report.passed?'Unit boss passed ✓':'Try again for 80% unflagged')+'</h3>':''}${report.timed?primary('mock:'+report.k+':'+n,'Play again →'):step?(up?primary('lesson:'+up.key,'Continue →'):gate(step.u)):''} ${pool('weak').length?go('weak',Q.length,'Review flagged'):''} ${btn('tab:home','Back to path')}</div>
+ return `<div class="card hero"><div class="tag">${report.timed?'MOCK EXAM':report.partial?'ROUND ENDED':'ROUND COMPLETE'} · ${sets[report.k]}</div><h2>${ok} / ${n} correct · ${pct(ok,n)}%</h2>${gameSummary(report)}<p class="tag">${a.filter(x=>x.points===20).length*20} XP earned · ${helped?helped+" assisted · ":""}Level ${Number(report.level)||rank()}</p><p>${b.length?b.length+' missed, blank or flagged. Review the deciding rule below.':'All correct with no flags. Take a short break or try the next topic.'}</p>${report.timed?a.map(unlock).join(''):''}${report.k.startsWith('gate')?'<h3>'+(report.passed?'Module boss passed ✓':'Try again for 80% unflagged')+'</h3>':''}${report.timed?primary('mock:'+report.k+':'+n,'Play again →'):step?(up?primary('lesson:'+up.key,'Continue →'):gate(step.u)):''} ${pool('weak').length?go('weak',Q.length,'Review flagged'):''} ${btn('tab:home','Back to path')}</div>
  <details><summary>Score by module</summary>${Object.keys(MODS).map(m=>{let l=a.filter(x=>Q[x.id].m===m);return l.length?`<p>${MODS[m]} · ${l.filter(x=>x.p===0).length}/${l.length}</p>`:''}).join('')}</details>
  ${b.map(x=>`<section class="card">${question(x,true)}${feedback(x)}</section>`).join('')}
  ${other.length?`<details><summary>Review correct answers (${other.length})</summary>${other.map(x=>`<section class="card">${question(x,true)}${feedback(x)}</section>`).join('')}</details>`:''}`
@@ -881,3 +881,11 @@ document.addEventListener('change',async e=>{
  }
 })
 boot()
+window.cardStates=()=>S.srs||{}
+window.reviewCard=(expected,id,state)=>{
+ if(expected!==scope||stale())return false
+ S.srs??={}
+ S.srs[id]=structuredClone(state)
+ save()
+ return storeOK
+}
