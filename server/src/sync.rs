@@ -139,13 +139,8 @@ fn validate(s: &Value) -> ResultV<()> {
     }
     if let Some(states) = s["wifi"].get("srs") {
         for (id, state) in states.as_object().ok_or(BAD)? {
-            if !slug(&json!(id)) || state.as_object().ok_or(BAD)?.len() != 4 {
+            if !slug(&json!(id)) || !crate::practice::valid_rating(state) {
                 return Err(BAD);
-            }
-            for k in ["due", "at", "minutes", "count"] {
-                if state[k].as_u64().ok_or(BAD)? > 9_007_199_254_740_991 {
-                    return Err(BAD);
-                }
             }
         }
     }

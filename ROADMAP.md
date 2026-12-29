@@ -16,8 +16,9 @@ Next steps are independent installation feedback, accessibility checks, a projec
 
 Explore optional paid hosting for managed sync while preserving free local and self-hosted use. Consider desktop and mobile clients after the data format and sync contract have been tested by outside contributors.
 
-## Practice and decks · beta
+## Practice and course creation · v0.0.3 beta
 
-[Practice](docs/practice.md) supports module and chapter decks, shared cards, interval reviews, plain text and Anki imports. Publisher card schedules travel with course progress.
+- [Practice](docs/practice.md) includes FSRS scheduling, daily limits, streaks, recall statistics, media-aware Anki imports, personal deck sync and review history.
+- [Course creation](docs/creator.md) includes a movable outline, lesson previews, question and deck editing, short embedded clips, repository export and version checks.
 
-Next steps include portable personal deck backups, opt-in personal deck sync, individual review history and broader compatibility testing with custom Anki note types.
+Follow-up work includes portable backups for personal decks, broader template compatibility and larger media packages.

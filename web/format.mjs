@@ -37,7 +37,7 @@ export function manifest(m){
  return m
 }
 export function validate(c){
- object(c,meta+' format units images decks')
+ object(c,meta+' format units images videos decks')
  check(c.format===1,'Unsupported course format');metadata(c,new Set())
  const images=c.images===undefined?{}:c.images,names=new Set()
  let pixels=0
@@ -59,6 +59,16 @@ export function validate(c){
    if(kind===0x49454e44){end=n===0&&i===bytes.length;break}
   }
   check(end&&hasData,'Incomplete PNG')
+ }
+ if(c.videos!==undefined){
+  const videos=c.videos
+  check(videos&&typeof videos==='object'&&!Array.isArray(videos)&&Object.keys(videos).length<=8,'Invalid videos')
+  for(const [key,v] of Object.entries(videos)){
+   id(key,names)
+   check(typeof v==='string'&&v.length<=3600000&&/^data:video\/(mp4|webm);base64,[A-Za-z0-9+/]+={0,2}$/.test(v),'Use inline MP4 or WebM')
+   const raw=atob(v.split(',')[1])
+   check(raw.length>=16&&(v.startsWith('data:video/mp4;')?raw.slice(4,8)==='ftyp':raw.startsWith('\x1a\x45\xdf\xa3')),'Invalid video header')
+  }
  }
  const seen=new Set(),prompts=new Set()
  const shared=new Map()
@@ -85,7 +95,7 @@ export function validate(c){
    decks(l)
    for(const q of list(l.questions,60)){
     object(q,'id q o w numeric clue variants img');id(q.id,seen);count++
-    if(q.img!==undefined)check(names.has(q.img),'Missing diagram')
+    if(q.img!==undefined)check(Object.hasOwn(images,q.img),'Missing diagram')
     if(q.numeric!==undefined)check(typeof q.numeric==='boolean','Bad numeric flag')
     seconds+=q.numeric?100:40
     for(const v of [q,...list(q.variants===undefined?[]:q.variants,10,0)]){

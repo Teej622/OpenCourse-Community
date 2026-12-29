@@ -2,7 +2,7 @@
 
 [Docker Hub](https://hub.docker.com/r/teej622/opencourse) · [Install or upgrade](#install-with-docker-compose)
 
-[Roadmap](ROADMAP.md) · [Format 1](spec/README.md) · [Signing](docs/signing.md) · [Progress](docs/progress.md) · [Practice and Anki](docs/practice.md)
+[Roadmap](ROADMAP.md) · [Format 1](spec/README.md) · [Signing](docs/signing.md) · [Progress](docs/progress.md) · [Practice and Anki](docs/practice.md) · [Course creator](docs/creator.md)
 
 A local-first web client and course publisher. The web app uses a built-in lesson engine, a course picker, and a separate JSON catalog for each repository. Courses contain data only.
 
@@ -102,6 +102,8 @@ Learn, Practice, Notes, Stats, Courses and Settings are available in both versio
 - **Courses → Create** supports new courses, JSON import, form editing, validation, local installation and JSON export. The current draft saves in this browser. Use a text editor for optional diagrams and question variants.
 
 ## Publish a collection
+
+For one course, use [Courses → Create](docs/creator.md) and select Export ZIP or Export repository. For a collection, use the steps below.
 
 1. Export a package from Create. Place it in a directory named for your collection, for example `my-library/`. Use one file named `<course-id>.json` per course. Keep unrelated JSON out of this directory.
 2. Run `node tools/publish.mjs my-library "My Library" "What changed in this release"`. The publisher validates every file, computes counts and SHA-256 digests, and creates repository.json. Existing changed files require a higher version.

@@ -1,3 +1,4 @@
+import {startPracticeSync} from './practice-store.mjs'
 import './progress.js'
 import {storage,userId} from './profile.mjs'
 import {digest} from './format.mjs'
@@ -21,6 +22,7 @@ function errorLabel(e){
   (e.name==='QuotaExceededError'?'Storage full':e.message==='Invalid progress backup'?'Invalid save':'Pending')
 }
 export function startSync({library,api,busy,reload,changed}){
+ startPracticeSync(api)
  const labels=new Map()
  const status=key=>labels.get(key)||'Pending'
  let queue=Promise.resolve(),timer

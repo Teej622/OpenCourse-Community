@@ -43,6 +43,12 @@ web/**
 !web/browser-crypto.mjs
 !web/sources.mjs
 !web/editor.mjs
+!web/export.mjs
+!web/lesson.js
+!web/editor.css
+!web/anki-cards.mjs
+!web/practice-store.mjs
+!web/fsrs.mjs
 !web/sw.js
 !web/app.webmanifest
 !web/icon.png

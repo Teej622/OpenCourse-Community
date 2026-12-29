@@ -2,24 +2,25 @@
 
 Choose a course in Courses, then open Practice. Start a mixed review, select a module or chapter, or press the ready count beside one deck. Due cards come first. Reveal the answer before choosing a rating. The button shows the next interval. Question drills and mock exams remain separate.
 
-| Rating | First review | After reaching one day |
-| --- | --- | --- |
-| Again | 1 minute | 1 minute |
-| Hard | 6 minutes | Previous interval × 1.2 |
-| Good | 1 day | Previous interval × 2.5 |
-| Easy | 4 days | Previous interval × 3.5 |
+## Scheduling
 
-Intervals of at least one day round up to whole days, capped at 3,650 days. A day is 24 hours. Each session uses the cards ready at the start. Return to Practice for newly due cards. This is a simple interval scheduler and does not implement FSRS.
+OpenCourse uses FSRS 6 through ts-fsrs with a 90% retention target. Again records a lapse. Hard, Good and Easy record a successful recall. Intervals adapt to the card's history and elapsed time. Existing cards retain their due date until the next review, when the prior interval seeds the new scheduler.
+
+Daily limits start at 20 new cards and 200 total ratings. Adjust them on each device. Both reset at local midnight. The streak counts consecutive study days, including yesterday if you have yet to study today. Retention is the percentage of repeated reviews graded Hard, Good or Easy over 30 local calendar days. First views are excluded.
 
 ## Personal decks
 
 Use New deck or Import Anki. Choose Standalone for a deck visible across courses, or attach it to a course, module or chapter. Preview the first pair and card count for each deck. Reimporting the identical file detects already imported decks.
 
 - Use UTF-8 TSV or TXT with one front and back per line separated by a tab. Lines starting with # are ignored.
-- Anki packages (.apkg) are read locally. The reader uses the first two note fields, treats the second card as reversed and handles simple cloze deletions in the first field. Custom note types can give incorrect pairs. Check the preview. Media, HTML formatting, templates and prior schedules are omitted.
+- The local Anki reader handles legacy and compressed .apkg files, including named fields, conditional sections, reversed cards and cloze deletions. It can display PNG and JPEG images and play MP3, WAV and Ogg Opus or Vorbis audio. Media is limited to 2 MB per file, 12 MB total and eight attachments per side. Check the preview for unsupported cards and missing media. Custom templates can produce different results. Imported scripts, styles and previous schedules are ignored.
 - Limits include 32 MB for the file and expanded Anki database, 10,000 cards and a 20 second worker timeout.
 
-Personal decks and their ratings live in this browser profile's IndexedDB, separated by account. Keep the source files. Clearing site data deletes personal decks. Course backups and self-hosted sync include publisher card schedules only. Concurrent ratings on a publisher card use the latest device timestamp.
+## Where data lives
+
+Local mode stores personal decks, media, ratings and review events in browser storage. Clearing site data removes local data. Keep the source files. On self-hosted servers these records also sync to your account, including changes made offline once connected. Server administrators can access this data. The server limits synced decks to 32 MB each and practice data to 64 MB per account. Check the Practice status before clearing storage.
+
+For conflicting deck edits or ratings, the newest timestamp wins per record. Keep device clocks accurate. Review events have separate IDs. A per-course progress export includes publisher schedules but excludes personal decks and the separate practice history.
 
 ## Publishing decks
 
@@ -43,3 +44,5 @@ Publish the updated course and its new digest through the normal repository or Z
 ## Development
 
 Rebuild the bundled worker dependencies with `cd tools/anki && npm ci --ignore-scripts && bash build.sh`. Run `node scripts/practice-smoke.cjs` against the running local app with Playwright, Chromium, Python 3.11+ and zstd available.
+
+Rebuild the scheduler with `cd tools/fsrs && npm ci --ignore-scripts && bash build.sh`. Browser checks also include `scripts/scheduler-smoke.cjs` and `scripts/creator-smoke.cjs`.

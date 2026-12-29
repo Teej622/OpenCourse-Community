@@ -60,6 +60,7 @@ async function main(){
   await a.click('#account >> text=Delete',{trial:true})
   await a.click('#account .close')
   const b=await device('Phone')
+  await require("./practice-sync.cjs")(a,b)
   await b.click('#accountButton')
   await b.click('#account .tabs >> text=Library')
   await b.click('#account button:text-is("Install")')

@@ -37,3 +37,16 @@ test('event identity survives retry and rejects conflicting data',()=>{
  assert.equal(j.compacted,1)
  assert.equal(j.events.length,1024)
 })
+test('publisher schedules preserve legacy intervals and reject invalid FSRS data',()=>{
+ const backup=example()
+ const state={minutes:1,due:60001,count:1,at:1}
+ backup.data.wifi.srs={q:state}
+ assert.deepEqual(unpack(backup,scope,'course').wifi.srs.q,state)
+ state.fsrs={stability:0.5,difficulty:5.1,state:1,steps:1,lapses:0}
+ assert.deepEqual(unpack(backup,scope,'course').wifi.srs.q,state)
+ for(const invalid of [{lapses:-1},{difficulty:11},{steps:3},{stability:0},{state:0},{extra:1}]){
+  const copy=structuredClone(backup)
+  Object.assign(copy.data.wifi.srs.q.fsrs,invalid)
+  assert.throws(()=>unpack(copy,scope,'course'))
+ }
+})

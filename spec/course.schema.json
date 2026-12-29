@@ -107,6 +107,18 @@
       "items": {
         "$ref": "#/$defs/deck"
       }
+    },
+    "videos": {
+      "type": "object",
+      "maxProperties": 8,
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 3600000,
+        "pattern": "^data:video/(mp4|webm);base64,[A-Za-z0-9+/]+={0,2}$"
+      }
     }
   },
   "required": [

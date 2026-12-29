@@ -1,0 +1,40 @@
+// Run against a local server using a clean browser context.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+async function main(){
+ const browser=await chromium.launch({executablePath:process.env.CHROME_PATH})
+ try{
+  const p=await browser.newPage({viewport:{width:390,height:844}})
+  p.setDefaultTimeout(8000)
+  p.on('pageerror',e=>{console.error(e)})
+  p.on('console',m=>{if(m.type()==='error')console.error(m.text(),m.location().url)})
+  const practice=p.locator('#practice')
+  const press=name=>practice.getByRole('button',{name}).click()
+  async function open(){
+   await p.frameLocator('iframe').locator('.node.now').first().waitFor()
+   await p.click('#drill')
+   await practice.locator('.hero').waitFor()
+  }
+  await p.goto('http://127.0.0.1:'+(process.env.PORT||3910))
+  await open()
+  await press('Daily limits')
+  await practice.getByLabel('Total ratings per day').fill('1')
+  await practice.getByLabel('New cards per day').fill('1')
+  await press('Save limits')
+  assert.match(await practice.locator('.hero').innerText(),/1 card ready/)
+  await press('Start review')
+  await press('Show answer')
+  assert.match(await practice.locator('.g2').innerText(),/10 min/)
+  await practice.locator('.g2').click()
+  await press('Back to decks')
+  await p.reload()
+  await open()
+  assert.ok(await practice.locator('.hero button').isDisabled())
+  assert.match(await practice.locator('.metrics').innerText(),/1 \/ 1/)
+  await press('Browse')
+  assert.equal(await practice.locator('article').count(),5)
+  await press('Back')
+  console.log('Verified FSRS interval, daily quota, browse and persistence')
+ }finally{await browser.close()}
+}
+main().catch(e=>{console.error(e);process.exitCode=1})

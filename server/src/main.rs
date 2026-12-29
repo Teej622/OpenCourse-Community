@@ -23,6 +23,7 @@ use std::{
 };
 use uuid::Uuid;
 mod accounts;
+mod practice;
 mod sync;
 type ResultCode<T> = Result<T, Code>;
 const TTL: i64 = 30 * 86400;
@@ -589,6 +590,7 @@ async fn secure(req: Request, next: Next) -> Response {
                 "script-src 'self'; ",
                 "style-src 'self' 'unsafe-inline'; ",
                 "img-src 'self' data:; ",
+                "media-src data:; ",
                 "font-src 'self' data:; ",
                 "frame-src 'self'; ",
                 "frame-ancestors 'self'; ",
@@ -621,6 +623,7 @@ async fn init(pool: &AnyPool) -> Result<(), sqlx::Error> {
         ver TEXT NOT NULL,content TEXT NOT NULL,PRIMARY KEY(user_id,scope))"
  ]{sqlx::query(ddl).execute(pool).await?;}
     accounts::init(pool).await?;
+    practice::init(pool).await?;
     sync::init(pool).await
 }
 fn app(s: AppState) -> Router {
@@ -644,6 +647,7 @@ fn app(s: AppState) -> Router {
                 .delete(delete_package)
                 .layer(DefaultBodyLimit::max(5_000_000)),
         )
+        .merge(practice::router())
         .merge(sync::router());
     Router::new()
         .nest("/api/v1", api)

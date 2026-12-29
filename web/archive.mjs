@@ -29,7 +29,7 @@ export async function archive(file,anki=false){
  check(file.size>=22&&file.size<=limit,'Choose a ZIP up to 32 MB.')
  const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer)
  const u=i=>view.getUint16(i,true),v=i=>view.getUint32(i,true)
- const valid=ok=>check(ok,'Unsupported or damaged ZIP. Include only repository.json and course JSON files.')
+ const valid=ok=>check(ok,anki?'Unsupported or damaged Anki package.':'Unsupported or damaged ZIP. Include only repository.json and course JSON files.')
  let end=bytes.length-22
  while(end>=Math.max(0,bytes.length-65557)&&v(end)!==0x06054b50)end--
  valid(end>=0&&v(end)===0x06054b50&&end+22+u(end+20)===bytes.length&&!v(end+4))
@@ -44,7 +44,7 @@ export async function archive(file,anki=false){
   valid(!(u(pos+8)&1)&&[0,8].includes(method)&&v(local)===0x04034b50&&method===u(local+8)&&!(u(local+6)&1))
   valid(!path.includes('..')&&!/[\\:\u0000-\u001f]/.test(path)&&!path.startsWith('/')&&path.split('/').length<=2)
   const name=path.split('/').pop(),root=path.slice(0,path.length-name.length)
-  if(anki&&!['collection.anki2','collection.anki21','collection.anki21b'].includes(path)){pos+=46+n+u(pos+30)+u(pos+32);continue}
+  if(anki&&!['collection.anki2','collection.anki21','collection.anki21b','media'].includes(path)&&!/^(0|[1-9]\d{0,5})$/.test(path)){pos+=46+n+u(pos+30)+u(pos+32);continue}
   folder??=root
   valid(folder===root&&n===u(local+26)&&decoder.decode(bytes.slice(local+30,local+30+n))===path)
   const off=local+30+n+u(local+28)

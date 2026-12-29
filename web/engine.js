@@ -66,7 +66,7 @@ const Q=[],MODS={},miniLessons={},wOrder=[],NOTES={}
 const colors=[['#53bf11','#368e08'],['#089fe6','#0876bc'],['#9060ed','#6937bf'],['#00ad99','#008277'],['#ee8c11','#bd6500'],['#e65c85','#be3563']]
 const safe=s=>esc(s).replace(/"/g,'&quot;').replace(/>/g,'&gt;')
 for(const u of COURSE.units)for(const l of u.lessons){
- l.body=l.body.split(/\n+/).map(p=>'<p>'+safe(p)+'</p>').join('')
+ l.body=lessonHTML(l.body,COURSE)
 }
 const tracks=COURSE.units.map((u,i)=>{
  const m=String(i+1)

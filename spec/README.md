@@ -38,3 +38,7 @@ ceil((360 U + 90 L + 40 C + 100 N) / 60 + 1.2 min(C + N, 20))
 This budgets a unit test per unit and one final. Additional labs, retries and breaks are separate. A course with one lesson in one unit and five numeric items has five questions and an estimate of 22 minutes.
 
 Run `node tests/contract.test.mjs` from the repository root to exercise compatibility and rejection cases. Schema checks alone cannot enforce cross-record identities, computed metadata, image validity or transport byte limits.
+
+## Lesson formatting and offline clips
+
+The v0.0.3 beta renders a limited Markdown subset in chapter bodies. A line containing `![Description](asset-id)` references a local PNG in images or a clip in the optional videos map. IDs are unique across both maps. Each of up to eight clips is a base64 MP4 or WebM data URL of at most 3,600,000 characters. The 4 MB package limit still applies. The reader checks container signatures and delegates playback to the browser. Earlier readers reject packages with the videos field. No remote embedding or raw HTML is supported.

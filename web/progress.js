@@ -39,7 +39,15 @@ globalThis.OCProgress=(()=>{
   ok(w.v===1);number(w.best);obj(w.stats)
   const idx=/^(0|[1-9][0-9]{0,3})$/
   map(w.srs,/^[a-z][a-z0-9-]{0,62}$/,v=>{
-   fields(v,'','','minutes due count at')
+   fields(v,'fsrs','','minutes due count at')
+   if(v.fsrs!==undefined){
+    const f=v.fsrs
+    fields(f,'stability difficulty','','state steps lapses')
+    for(const key of ['state','steps','lapses'])number(f[key])
+    ok(f.state>=1&&f.state<=3&&f.steps<=2)
+    ok(Number.isFinite(f.stability)&&f.stability>0&&f.stability<=36500)
+    ok(Number.isFinite(f.difficulty)&&f.difficulty>=1&&f.difficulty<=10)
+   }
    for(const key of ['minutes','due','count','at'])number(v[key])
   })
   map(w.stats,idx,(v,i)=>{ok(+i<n);stats(v)})
