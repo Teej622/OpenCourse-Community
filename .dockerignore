@@ -15,6 +15,7 @@ web/**
 !web/index.html
 !web/repository.json
 !web/signature.json
+!web/learning-to-learn.json
 !web/blank.json
 !web/practice.css
 !web/practice.mjs

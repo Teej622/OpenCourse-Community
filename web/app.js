@@ -108,7 +108,7 @@ async function refresh(){
  checking=false;status()
  if(!hosted&&first&&!library.installed.length&&!storage.initialized){
   storage.initialized='yes'
-  const s=sources.find(s=>s.url===official),c=s?.data?.courses.find(c=>c.id==='blank')
+  const s=sources.find(s=>s.url===official),c=s?.data?.courses.find(c=>c.id==='learning-to-learn')
   if(c&&!library.installed.length&&!picker.open&&permitted(await digest(new TextEncoder().encode(s.url+'#'+c.id)))){
    try{await install(s,c)}catch(e){s.error=e.message}
   }

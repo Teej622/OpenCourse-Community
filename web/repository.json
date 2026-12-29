@@ -3,6 +3,20 @@
   "name": "OpenCourse",
   "courses": [
     {
+      "id": "learning-to-learn",
+      "title": "Learning to Learn",
+      "description": "Can you remember three café orders? Try a memory challenge, learn how to practise between sessions and build a seven-day plan for a skill you choose.",
+      "level": "Beginner",
+      "version": "1.0.0",
+      "icon": "book",
+      "accent": "purple",
+      "buddy": "cat",
+      "questions": 8,
+      "minutes": 30,
+      "sha256": "2373f4a74424522e9d71a7828f9b8d874be7282a3a614b25b25c13a931cc13cf",
+      "changes": "First edition with a café memory challenge, guided practice and a seven-day plan."
+    },
+    {
       "id": "blank",
       "title": "Blank course",
       "description": "An editable course template. Replace the placeholders with your own lesson and questions.",
