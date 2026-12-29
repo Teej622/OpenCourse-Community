@@ -1,4 +1,4 @@
-import {check,manifest,summary,validate,digest} from './format.mjs'
+import {compatible,check,manifest,summary,validate,digest} from './format.mjs'
 
 // Read only bounded, single-disk ZIP32 collections. Never extract filesystem paths.
 const limit=32_000_000
@@ -63,6 +63,7 @@ export async function archive(file,anki=false){
  const entries=[]
  files.delete('repository.json');files.delete('signature.json')
  for(const entry of data.courses){
+  check(compatible(entry),entry.title+' requires OpenCourse '+entry.minClient+' or newer.')
   const name=entry.id+'.json',bytes=files.get(name)
   check(bytes&&await digest(bytes)===entry.sha256,'Missing or changed course: '+entry.id)
   const c=parse(bytes),stats=validate(c)

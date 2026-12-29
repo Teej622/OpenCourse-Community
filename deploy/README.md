@@ -118,7 +118,7 @@ The [release workflow](../.github/workflows/release.yml) publishes to [teej622/o
 | --- | --- |
 | v0.0.1 | 0.0.1, latest and initial beta |
 | v0.0.2 | 0.0.2 and latest |
-| v0.0.3-beta.1 marked prerelease | 0.0.3-beta.1 and beta |
+| v0.0.3-beta.2 marked prerelease | 0.0.3-beta.2 and beta |
 | v0.0.3-rc.1 marked prerelease | 0.0.3-rc.1 and beta |
 
 Create releases in version order. Use a new tag for a stable release after testing prereleases. Manual dispatch of release.yml only builds and tests. To recover the latest stable image while its artifacts are available, dispatch recover.yml with the original release run ID. It checks the release commit, test results and image labels. If publication fails, correct credentials and rerun failed jobs while the image artifacts are available. Avoid replaying older releases because moving tags can roll back.

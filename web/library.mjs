@@ -1,12 +1,17 @@
 // The library owns version, trust and installation policy. UI and transport are adapters.
-import {validate,check,digest,newer} from './format.mjs'
+import {compatible,validate,check,digest,newer} from './format.mjs'
+// Preserve the first client's storage namespace for progress, permissions and sync.
+export const legacyOfficial='https://raw.githubusercontent.com/Teej622/OpenCourse-Community/main/web'
+export const identity=(url,official)=>url===official?legacyOfficial:url
 export const officialKey='PA7qVfBjIYp/d+dX3cODDeyU5CB8vAs87DbfzUHxHbU='
 export function sourceFor(url,official,pin=''){
  return {url,seen:[],pin:url===official?officialKey:pin.trim()}
 }
 export function restoreSources(storage,official){
  const saved=JSON.parse(storage.sourcesV1||'null')??[sourceFor(official,official)]
- return saved.map(s=>{
+ const migrating=saved.some(s=>s.url===legacyOfficial)
+ return saved.filter(s=>!migrating||s.url!==official||official===legacyOfficial).map(s=>{
+  if(s.url===legacyOfficial)s.url=official
   // Drop the old unsigned default catalog, never the user's installed courses or saves.
   if(s.url===official&&s.pin!==officialKey){
    return {...sourceFor(official,official),seen:s.seen,versions:s.versions,upgrading:true}
@@ -18,7 +23,7 @@ export function createLibrary({official,storage,packages,catalog,download}){
  const sources=restoreSources(storage,official)
  let installed=[]
  const reload=async()=>{installed=await packages('getAll')}
- const find=(url,id)=>installed.find(i=>i.url===url&&i.c.id===id)
+ const find=(url,id)=>installed.find(i=>identity(i.url,official)===identity(url,official)&&i.c.id===id)
  function updates(){
   return sources.flatMap(s=>(s.data?.courses||[]).flatMap(c=>{
    const old=find(s.url,c.id)
@@ -37,7 +42,7 @@ export function createLibrary({official,storage,packages,catalog,download}){
  }
  async function refresh(s){
   try{
-   const {data,revision,hash}=await catalog(s.url,s.pin,s.revision,s.hash)
+   const {data,revision,hash,offline=false}=await catalog(s.url,s.pin,s.revision,s.hash)
    for(const c of data.courses){
     const old=find(s.url,c.id)
     const prev=s.data?.courses.find(x=>x.id===c.id)
@@ -47,7 +52,7 @@ export function createLibrary({official,storage,packages,catalog,download}){
      check(record.version!==c.version||record.sha256===c.sha256,'Changed file without a version increase')
     }
    }
-   const next={...s,data,revision,hash,time:Date.now(),error:''}
+   const next={...s,data,revision,hash,offline,time:Date.now(),error:''}
    if(!s.data&&!s.upgrading)next.seen=data.courses.map(c=>c.id)
    delete next.upgrading
    next.versions??=Object.fromEntries(data.courses.map(c=>[c.id,c.version]))
@@ -66,6 +71,7 @@ export function createLibrary({official,storage,packages,catalog,download}){
   sources.push(s)
  }
  async function save(url,c,sha256,source){
+  url=identity(url,official)
   validate(c)
   check(new Blob([JSON.stringify(c)]).size<=4000000,'Course exceeds 4 MB')
   const key=await digest(new TextEncoder().encode(url+'#'+c.id))
@@ -84,8 +90,11 @@ export function createLibrary({official,storage,packages,catalog,download}){
   return {item,old}
  }
  async function install(s,c){
+  const entry=s.data?.courses.find(x=>x.id===c.id&&x.sha256===c.sha256)
+  check(entry,'Catalog changed. Check again.')
+  check(compatible(entry),'Requires OpenCourse '+entry.minClient+' or newer.')
   check(!s.pin||s.revision>0,'Check the signed catalog first.')
-  return save(s.url,await download(s.url,c),c.sha256,s)
+  return save(s.url,await download(s.url,entry,s.offline),entry.sha256,s)
  }
  return {get installed(){return installed},sources,find,updates,sync,add,reload,install,
   saveArchive:(url,c,sha256)=>{

@@ -24,6 +24,9 @@
       },
       "minItems": 1,
       "maxItems": 100
+    },
+    "featured": {
+      "$ref": "#/$defs/id"
     }
   },
   "required": [
@@ -138,6 +141,10 @@
         "sha256": {
           "type": "string",
           "pattern": "^[a-f0-9]{64}$"
+        },
+        "minClient": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d{0,5})\\.(0|[1-9]\\d{0,5})\\.(0|[1-9]\\d{0,5})(?:-(beta|rc)\\.([1-9]\\d{0,5}))?$"
         }
       },
       "required": [

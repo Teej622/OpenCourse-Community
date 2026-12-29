@@ -85,7 +85,7 @@ For a disposable two-browser check, build with `cargo build --locked --manifest-
 
 Use Node.js 22 or newer with no npm dependencies. Run `node server.mjs` from this directory and open [OpenCourse](http://127.0.0.1:3910/). Use the same browser profile, address, and port for your installed courses and progress. Keep the server running for repository access. On a supported browser, choose Install from the browser menu after the first load. The service worker caches the app shell. Course packages live in IndexedDB, and settings and progress live in local storage. Removing site data clears them.
 
-The signed catalog ships with the application. No login is required. Add public GitHub or HTTPS catalogs from Courses → Sources, or import a ZIP offline.
+The [official course catalog](https://github.com/Teej622/OpenCourse-Courses) updates independently of Docker and the app. Browsers fetch the signed catalog directly from GitHub without credentials. Installed courses remain available offline. A signed starter snapshot lets a fresh client start when GitHub is unreachable. If a refresh fails, the last accepted catalog remains in place. Add public GitHub or HTTPS catalogs from Courses → Sources, or import a ZIP offline.
 
 ## Study
 
@@ -93,7 +93,7 @@ Learn, Practice, Notes, Stats, Courses and Settings are available in both versio
 
 **Offline library ZIP**. Use Courses or Settings → General to import a ZIP containing repository.json and all referenced course JSON files, at the root or in a single folder. Optional signature.json is ignored. Each ZIP is an unverified collection separate from any signed publisher. Use distinct library names and increase course versions for updates. Only stored or deflated ZIP32 files up to 32 MB compressed and expanded are supported. Exclude hidden files, nested folders and other assets. Import validates the full collection before writing to this browser. Upload to the account library separately if desired.
 
-- The local app installs **Learning to Learn** on first launch. For other courses, choose **Courses → Browse → Install**. If the first launch was offline, use **Updates → Check now** before browsing.
+- On first launch the local app installs the compatible featured course selected by the official catalog. Hosted users choose what to install. For other courses, choose **Courses → Browse → Install**. If the first launch was offline, use **Updates → Check now** before browsing.
 - **Courses → Sources** accepts a GitHub owner/repository or an HTTPS folder with repository.json and course files. Other hosts need to allow cross-origin GET requests from the client. Use direct URLs without redirects or embedded credentials. Only sources implementing the catalog format are usable. Disconnecting stops checks and retains installed packages.
 - **Courses → Updates** shows new courses, changed versions, notes and the last successful check. The badge counts available changes. Checks run at startup, on reconnect and every 30 minutes while visible. OpenCourse checks catalogs automatically and installs upgrades on request. Finish the current round first. On structural edits, question progress follows stable IDs. Incompatible session history clears. Use one study tab at a time.
 - **Stats → Export** saves a private, unencrypted per-course backup. **Import** restores a matching source and course, including active rounds, recent history, XP, settings and the local journal. Timers retain their deadlines. Changed layouts migrate matching progress and clear incompatible rounds. Older backups support partial migration. See [backup limits](docs/progress.md).
@@ -103,6 +103,8 @@ Learn, Practice, Notes, Stats, Courses and Settings are available in both versio
 
 ## Publish a collection
 
+For routine official course updates, work only in the [course repository](https://github.com/Teej622/OpenCourse-Courses). Use the latest catalog and signature from its main branch. Preserve release revisions, increase changed package versions and sign with the existing publisher key. There is no need to edit the app checkout or rebuild Docker. See [catalog fields](spec/README.md#featured-courses-and-client-compatibility).
+
 For one course, use [Courses → Create](docs/creator.md) and select Export ZIP or Export repository. For a collection, use the steps below.
 
 1. Export a package from Create. Place it in a directory named for your collection, for example `my-library/`. Use one file named `<course-id>.json` per course. Keep unrelated JSON out of this directory.
@@ -110,7 +112,7 @@ For one course, use [Courses → Create](docs/creator.md) and select Export ZIP 
 3. For signed catalogs, [sign the release](docs/signing.md) after publishing and include signature.json. Commit the exact package bytes and repository.json together at the repository root on the default branch. Disable automatic line-ending conversion for JSON if necessary. For another host, serve those files from the same HTTPS directory. Add the source in OpenCourse.
 4. Preserve the course ID and stable IDs when reorganizing. Assign a fresh ID to an objective that changes meaning. Increment the three-part version and rerun the publisher. A new source URL is a separate progress namespace.
 
-For a local Course Studio JSON export, use `python3 tools/convert.py course.json staging --description "Course overview" --level Intermediate`. This creates a validated package and catalog in a fresh staging directory. Edit that package for subsequent releases. The converter assigns deterministic IDs where the source lacks them. Keep the original standalone course and backups. Run `node --test tests/*.test.mjs` with Node 22+ for regression tests. With the launcher running and Playwright and Chromium available, `node scripts/smoke.cjs` checks the bundled signed template, local export and restore, and offline reload in a disposable browser. Set CHROME_PATH for an external Chrome binary.
+For a local Course Studio JSON export, use `python3 tools/convert.py course.json staging --description "Course overview" --level Intermediate`. This creates a validated package and catalog in a fresh staging directory. Edit that package for subsequent releases. The converter assigns deterministic IDs where the source lacks them. Keep the original standalone course and backups. Run `node --test tests/*.test.mjs` with Node 22+ for regression tests. With the launcher running and Playwright and Chromium available, `node scripts/smoke.cjs` checks the signed featured course, local export and restore, and offline reload in a disposable browser. Set CHROME_PATH for an external Chrome binary. Run `node scripts/catalog-smoke.cjs` to check live downloads with bundled JSON blocked.
 
 ## Format 1
 

@@ -42,3 +42,17 @@ Run `node tests/contract.test.mjs` from the repository root to exercise compatib
 ## Lesson formatting and offline clips
 
 The v0.0.3 beta renders a limited Markdown subset in chapter bodies. A line containing `![Description](asset-id)` references a local PNG in images or a clip in the optional videos map. IDs are unique across both maps. Each of up to eight clips is a base64 MP4 or WebM data URL of at most 3,600,000 characters. The 4 MB package limit still applies. The reader checks container signatures and delegates playback to the browser. Earlier readers reject packages with the videos field. No remote embedding or raw HTML is supported.
+
+## Featured courses and client compatibility
+
+Readers starting at 0.0.3-beta.2 accept two optional catalog fields. The top-level `featured` string must be a course ID in the same catalog. Only the default signed source can select a course for automatic installation on first launch in local mode. Changing this selection leaves existing libraries untouched.
+
+An entry's `minClient` specifies its earliest compatible reader. Use a three-part version with an optional `-beta.N` or `-rc.N` suffix. Order is numeric, with beta before rc before stable. A missing minimum means no additional version requirement. Incompatible entries stay visible. Installed compatible versions remain available until the client is upgraded. ZIP imports remain atomic and require compatibility with all entries. Readers released before beta.2 can reject catalogs containing these fields.
+
+From the app checkout, with the course repository in a sibling directory named library, publish with the following options as appropriate.
+
+```sh
+node tools/publish.mjs ../library OpenCourse "Updated practice" --featured=learning-to-learn --requires=learning-to-learn:0.0.3-beta.1
+```
+
+The publisher preserves existing settings when options are omitted. Use `--featured=` to clear the selection or `--requires=course-id:` to clear a minimum. Sign after changing metadata, even when package bytes stay the same. Only push the catalog, matching signature and intended course files to the course repository.

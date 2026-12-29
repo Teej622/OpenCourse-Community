@@ -31,8 +31,10 @@ async function main(){
   await open()
   assert.ok(await practice.locator('.hero button').isDisabled())
   assert.match(await practice.locator('.metrics').innerText(),/1 \/ 1/)
-  await press('Browse')
-  assert.equal(await practice.locator('article').count(),5)
+  const deck=practice.locator('.deck').first()
+  const size=Number((await deck.innerText()).match(/(\d+) cards?/)[1])
+  await deck.locator('.ready').click()
+  assert.equal(await practice.locator('article').count(),size)
   await press('Back')
   console.log('Verified FSRS interval, daily quota, browse and persistence')
  }finally{await browser.close()}

@@ -65,12 +65,14 @@ async function main(){
   }
   await p.goto('http://127.0.0.1:'+(process.env.PORT||3910))
   await open()
+  const ready=async()=>parseInt(await p.innerText('#practice .hero'))
+  const before=await ready()
   await click('.hero .primary')
   await click('.wide')
   await click('.g2')
   await p.reload()
   await open()
-  assert.match(await p.innerText('#practice .hero'),/4 cards ready/)
+  assert.equal(await ready(),before-1)
   for(const format of ['legacy','modern']){
    await click('button:has-text("Import Anki")')
    await p.setInputFiles('#practice input[type=file]',{name:'Japanese.apkg',mimeType:'application/zip',buffer:fixture(format)})

@@ -3,9 +3,9 @@ import {account,policy,hosted,refreshPolicy} from './account.mjs'
 window.profilePrefix=prefix
 import {practice} from './practice.mjs'
 import {archive} from './archive.mjs'
-import {validate,newer,digest,check} from './format.mjs'
+import {compatible,validate,newer,digest,check} from './format.mjs'
 import {catalog,download,normalize,official,packages,putCollection} from './sources.mjs'
-import {createLibrary} from './library.mjs'
+import {legacyOfficial,identity,createLibrary} from './library.mjs'
 import {editor} from './editor.mjs'
 const $=s=>document.querySelector(s)
 const svg=path=>'<svg viewBox="0 0 40 40" aria-hidden="true">'+path+'</svg>'
@@ -97,7 +97,7 @@ function finishInstall({item,old}){
  else openPicker('Library')
 }
 async function install(s,c){
- check(permitted(await digest(new TextEncoder().encode(s.url+'#'+c.id))),'Course disabled by administrator.')
+ check(permitted(await digest(new TextEncoder().encode(identity(s.url,official)+'#'+c.id))),'Course disabled by administrator.')
  notice.textContent='Checking '+c.title+'…'
  finishInstall(await library.install(s,c))
 }
@@ -108,8 +108,8 @@ async function refresh(){
  checking=false;status()
  if(!hosted&&first&&!library.installed.length&&!storage.initialized){
   storage.initialized='yes'
-  const s=sources.find(s=>s.url===official),c=s?.data?.courses.find(c=>c.id==='learning-to-learn')
-  if(c&&!library.installed.length&&!picker.open&&permitted(await digest(new TextEncoder().encode(s.url+'#'+c.id)))){
+  const s=sources.find(s=>s.url===official),c=s?.data?.courses.find(c=>c.id===s.data.featured&&compatible(c))
+  if(c&&!library.installed.length&&!picker.open&&permitted(await digest(new TextEncoder().encode(identity(s.url,official)+'#'+c.id)))){
    try{await install(s,c)}catch(e){s.error=e.message}
   }
  }
@@ -130,13 +130,18 @@ function row(c,s,old){
  const update=old&&newer(c.version,old.c.version)
  if(update)body.append(el('small',old.c.version+' → '+c.version+' · '+c.changes,'change'))
  else body.append(el('small','v'+c.version))
- const action=button(update?'Update':old?'Open':'Install',()=>old&&!update?activate(old):install(s,c))
+ const blocked=!compatible(c)
+ if(blocked)body.append(el('small','Requires OpenCourse '+c.minClient+' or newer.','warning'))
+ if(s.data.featured===c.id)body.append(el('small','Featured course','change'))
+ const action=button(blocked?(old?'Open installed':'Update app'):update?'Update':old?'Open':'Install',()=>old&&(!update||blocked)?activate(old):install(s,c))
+ action.disabled=blocked&&!old
  box.append(badge(c),body,action)
  panel.append(box)
 }
 function repoLabel(s){
  panel.append(el('h3',s.data?.name||'Repository'),el('small',s.url))
  panel.append(el('small',s.pin?(s.revision?'Verified publisher · revision '+s.revision:'Verification pending'):'Unverified publisher',s.revision?'change':''))
+ if(s.offline)panel.append(el('small','Offline starter catalog · reconnect to check for updates.','warning'))
  if(s.error)panel.append(el('p',s.error+' Last saved copy retained.','warning'))
 }
 function openPicker(next='Library'){
@@ -155,7 +160,7 @@ function openPicker(next='Library'){
   for(const i of visible()){
    const wrap=el('div',null,'tile'+(i.key===window.currentKey?' selected':''))
    const b=button(i.c.title,()=>activate(i),'')
-   b.prepend(badge(i.c));b.title=i.url
+   b.prepend(badge(i.c));b.title=i.url===legacyOfficial?official:i.url
    const remove=button('Remove',async()=>{
     if(!confirm('Remove '+i.c.title+' from this device? Progress will be kept.'))return
     await library.remove(i.key)

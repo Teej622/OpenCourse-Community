@@ -22,3 +22,7 @@ Explore optional paid hosting for managed sync while preserving free local and s
 - [Course creation](docs/creator.md) includes a movable outline, lesson previews, question and deck editing, short embedded clips, repository export and version checks.
 
 Follow-up work includes portable backups for personal decks, broader template compatibility and larger media packages.
+
+## Independent course distribution · v0.0.3-beta.2
+
+The public signed catalog controls discovery and the featured course. Course releases can ship without an app or Docker release. The client preserves progress across the source migration and checks minimum reader versions before installation.

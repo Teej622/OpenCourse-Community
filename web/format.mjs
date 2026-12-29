@@ -23,16 +23,32 @@ function metadata(c,seen){
 function size(value,limit){
  check(new TextEncoder().encode(JSON.stringify(value)).length<=limit,'Document exceeds size limit')
 }
+export const clientVersion='0.0.3-beta.2'
+const clientPattern=/^(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})\.(0|[1-9]\d{0,5})(?:-(beta|rc)\.([1-9]\d{0,5}))?$/
+function parts(version){
+ const match=typeof version==='string'&&clientPattern.exec(version)
+ check(match,'Invalid minimum client version')
+ const [,major,minor,patch,channel,n]=match
+ return [+major,+minor,+patch,channel==='beta'?0:channel==='rc'?1:2,Number(n||0)]
+}
+export function compatible(entry,version=clientVersion){
+ if(entry.minClient===undefined)return true
+ const a=parts(version),b=parts(entry.minClient)
+ for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]>b[i]
+ return true
+}
 export function manifest(m){
- object(m,'format name courses')
+ object(m,'format name courses featured')
  check(m.format===1,'Unsupported catalog format');str(m.name,70)
  const seen=new Set()
  for(const c of list(m.courses,100)){
-  object(c,meta+' sha256 questions minutes changes')
+  object(c,meta+' sha256 questions minutes changes minClient')
+  if(c.minClient!==undefined)parts(c.minClient)
   metadata(c,seen);str(c.changes,600)
   check(typeof c.sha256==='string'&&/^[a-f0-9]{64}$/.test(c.sha256),'Invalid checksum')
   for(const k of ['questions','minutes'])check(Number.isSafeInteger(c[k])&&c[k]>0&&c[k]<=10000,'Invalid '+k)
  }
+ if(m.featured!==undefined)check(seen.has(m.featured),'Featured course missing from catalog')
  size(m,250000)
  return m
 }
